@@ -1,0 +1,4 @@
+node_modules/
+graph.json
+coverage/
+.DS_Store
