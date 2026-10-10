@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "root": "<root>",
+  "tsconfig": "tsconfig.json",
+  "params": {
+    "alpha": 1,
+    "beta": 1,
+    "lambda": 0.3,
+    "tau": 2,
+    "typeImportFactor": 0.5
+  },
+  "nodes": [
+    {
+      "id": "src/index.ts",
+      "dir": "src",
+      "depth": 1,
+      "loc": 5
+    },
+    {
+      "id": "src/lazy.ts",
+      "dir": "src",
+      "depth": 1,
+      "loc": 3
+    },
+    {
+      "id": "src/models/index.ts",
+      "dir": "src/models",
+      "depth": 2,
+      "loc": 2
+    },
+    {
+      "id": "src/models/order.ts",
+      "dir": "src/models",
+      "depth": 2,
+      "loc": 8
+    },
+    {
+      "id": "src/models/user.ts",
+      "dir": "src/models",
+      "depth": 2,
+      "loc": 6
+    },
+    {
+      "id": "src/services/orderService.ts",
+      "dir": "src/services",
+      "depth": 2,
+      "loc": 9
+    },
+    {
+      "id": "src/services/userService.ts",
+      "dir": "src/services",
+      "depth": 2,
+      "loc": 11
+    },
+    {
+      "id": "src/ui/App.tsx",
+      "dir": "src/ui",
+      "depth": 2,
+      "loc": 13
+    },
+    {
+      "id": "src/ui/UserCard.tsx",
+      "dir": "src/ui",
+      "depth": 2,
+      "loc": 5
+    },
+    {
+      "id": "src/utils/format.ts",
+      "dir": "src/utils",
+      "depth": 2,
+      "loc": 6
+    }
+  ],
+  "edges": [
+    {
+      "source": "src/index.ts",
+      "target": "src/lazy.ts",
+      "forward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 1
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 0,
+      "weight": 1.6931
+    },
+    {
+      "source": "src/index.ts",
+      "target": "src/ui/App.tsx",
+      "forward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 1
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 1,
+      "weight": 1.2268
+    },
+    {
+      "source": "src/models/index.ts",
+      "target": "src/models/order.ts",
+      "forward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 0,
+      "weight": 1
+    },
+    {
+      "source": "src/models/index.ts",
+      "target": "src/models/user.ts",
+      "forward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 0,
+      "weight": 1
+    },
+    {
+      "source": "src/models/order.ts",
+      "target": "src/models/user.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 1,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 0,
+      "weight": 0.5
+    },
+    {
+      "source": "src/models/order.ts",
+      "target": "src/services/orderService.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 1,
+        "typeImports": 1,
+        "calls": 2
+      },
+      "dirDistance": 2,
+      "weight": 1.4488
+    },
+    {
+      "source": "src/models/order.ts",
+      "target": "src/services/userService.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 1,
+        "calls": 0
+      },
+      "dirDistance": 2,
+      "weight": 0.2788
+    },
+    {
+      "source": "src/models/user.ts",
+      "target": "src/services/orderService.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 1,
+        "calls": 0
+      },
+      "dirDistance": 2,
+      "weight": 0.2788
+    },
+    {
+      "source": "src/models/user.ts",
+      "target": "src/services/userService.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 2
+      },
+      "dirDistance": 2,
+      "weight": 1.17
+    },
+    {
+      "source": "src/models/user.ts",
+      "target": "src/ui/UserCard.tsx",
+      "forward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 1,
+        "calls": 0
+      },
+      "dirDistance": 2,
+      "weight": 0.2788
+    },
+    {
+      "source": "src/services/orderService.ts",
+      "target": "src/services/userService.ts",
+      "forward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 1
+      },
+      "backward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 1
+      },
+      "dirDistance": 0,
+      "weight": 3.0986
+    },
+    {
+      "source": "src/services/userService.ts",
+      "target": "src/ui/App.tsx",
+      "forward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 3
+      },
+      "dirDistance": 2,
+      "weight": 1.3304
+    },
+    {
+      "source": "src/services/userService.ts",
+      "target": "src/utils/format.ts",
+      "forward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 1
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 2,
+      "weight": 0.944
+    },
+    {
+      "source": "src/ui/App.tsx",
+      "target": "src/ui/UserCard.tsx",
+      "forward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 2
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 0,
+      "weight": 2.0986
+    },
+    {
+      "source": "src/ui/UserCard.tsx",
+      "target": "src/utils/format.ts",
+      "forward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 1
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 2,
+      "weight": 0.944
+    }
+  ]
+}

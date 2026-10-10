@@ -1,16 +1,30 @@
 {
   "name": "codebase-graph",
   "version": "1.0.0",
-  "main": "index.js",
+  "description": "Build a weighted file-level dependency graph for TypeScript projects",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "codemap": "./src/cli.ts"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "analyze": "tsx src/cli.ts analyze",
+    "test": "vitest run",
+    "typecheck": "tsc"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "commander": "^14.0.3",
     "ts-morph": "^28.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
   }
 }
