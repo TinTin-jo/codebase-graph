@@ -1,5 +1,5 @@
 import path from "node:path";
-import { Project, type SourceFile } from "ts-morph";
+import { Project, ts, type SourceFile } from "ts-morph";
 
 export interface LoadOptions {
   includeTests?: boolean;
@@ -25,7 +25,26 @@ export function loadProject(tsconfigPath: string, options: LoadOptions = {}): Lo
     .filter((sf) => isOwnSource(sf, root) && (options.includeTests || !isTestFile(fileId(sf, root))))
     .sort((a, b) => compareIds(fileId(a, root), fileId(b, root)));
 
+  if (files.length === 0) throw new Error(noSourcesMessage(tsconfig));
   return { project, root, files };
+}
+
+/** Explain an empty file set; solution-style tsconfigs (`files: []` + references) are the common cause. */
+function noSourcesMessage(tsconfig: string): string {
+  const shown = path.relative(process.cwd(), tsconfig);
+  const references: { path: string }[] = ts.readConfigFile(tsconfig, ts.sys.readFile).config?.references ?? [];
+  if (references.length === 0) {
+    return `No TypeScript source files found for ${shown}; check its include/exclude.`;
+  }
+  const candidates = references.map(({ path: ref }) => {
+    const resolved = path.resolve(path.dirname(tsconfig), ref);
+    return "  " + path.relative(process.cwd(), ref.endsWith(".json") ? resolved : path.join(resolved, "tsconfig.json"));
+  });
+  return [
+    `No TypeScript source files found for ${shown}.`,
+    "It is a solution-style tsconfig (project references are not followed); pass one of its references instead:",
+    ...candidates,
+  ].join("\n");
 }
 
 /** POSIX path of `sf` relative to `root`. */

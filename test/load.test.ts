@@ -36,3 +36,11 @@ describe("loadProject", () => {
     }
   });
 });
+
+describe("loadProject on an empty file set", () => {
+  it("rejects a solution-style tsconfig and lists its references", () => {
+    expect(() => loadProject("test/fixtures/solution/tsconfig.json")).toThrow(
+      /solution-style[\s\S]*test\/fixtures\/mini\/tsconfig\.json/,
+    );
+  });
+});
