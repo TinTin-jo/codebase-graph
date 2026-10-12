@@ -1,7 +1,7 @@
 #!/usr/bin/env -S npx tsx
 import { writeFileSync } from "node:fs";
 import { Command } from "commander";
-import { buildGraph } from "./build.ts";
+import { buildGraph, serializeGraph } from "./build.ts";
 
 const program = new Command();
 
@@ -14,7 +14,7 @@ program
   .option("--include-tests", "include test files", false)
   .action((tsconfig: string, opts: { output: string; includeTests: boolean }) => {
     const graph = buildGraph(tsconfig, { includeTests: opts.includeTests });
-    writeFileSync(opts.output, JSON.stringify(graph, null, 2) + "\n");
+    writeFileSync(opts.output, serializeGraph(graph));
     console.log(`Wrote ${graph.nodes.length} nodes, ${graph.edges.length} edges to ${opts.output}`);
   });
 
