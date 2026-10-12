@@ -1,0 +1,169 @@
+# codebase-graph
+
+> 帮人快速看懂一个 TypeScript 代码库：算法负责"什么是真的"，AI 负责"怎么讲清楚"。
+
+## 为什么做这个
+
+Coding Agent 写代码的速度已经超过了人理解系统的速度，**"理解"成了新的瓶颈**。
+
+现有方案各有短板：
+
+- **Google Code Wiki** 一类工具按文件生成文档，人仍然要读大量文字才能拼出全貌。
+- **Graphify** 一类工具生成的知识图谱适合 Agent 消费，人直接看却看不懂。
+
+codebase-graph 的思路是把"事实"和"解释"分开：
+
+| 层 | 负责 | 特点 |
+|---|---|---|
+| 算法 | 文件之间到底有什么关系、关系有多强、怎么分组 | 准确、确定、可复现 |
+| LLM | 给分组起名、写总结、解释为什么这些文件放在一起 | 只能引用算法给出的 ID，输出要校验 |
+
+两类输出分开存放：facts 由算法生成，annotations 由 LLM 生成。
+
+## 架构
+
+```
+TypeScript 项目
+    │  ts-morph 解析
+    ▼
+① 事实层     文件级加权依赖图 → graph.json            ← 当前阶段
+    │  Louvain 递归聚类
+    ▼
+② 分层聚类   2–3 层，每层 5–9 个节点
+    │  自底向上
+    ▼
+③ LLM 标注   命名 / 总结 / 解释边，按内容哈希缓存
+    │
+    ▼
+④ 查看器     React + React Flow + ELK.js：架构地图逐层展开、详情面板、流程视图、Diff 视图
+```
+
+## 进度
+
+| 阶段 | 状态 |
+|---|---|
+| ① 事实层：解析 → `graph.json` | ✅ 完成，已在 Hono 上验证 |
+| ② 分层聚类 | ⏳ 未开始 |
+| ③ 架构地图 + 详情面板 | ⏳ 未开始 |
+| ④ LLM 标注 | ⏳ 未开始 |
+| ⑤ Diff 视图 | ⏳ 未开始 |
+| ⑥ 流程视图 | ⏳ 未开始 |
+
+## 快速开始
+
+需要 Node ≥ 20。
+
+```bash
+npm install
+```
+
+```bash
+npm run analyze -- path/to/your-project/tsconfig.json -o graph.json
+```
+
+可选参数 `--include-tests`：把测试文件（`*.test.ts(x)`、`*.spec.ts(x)`、`__tests__/`）也算进图里，默认排除。
+
+如果项目根目录的 `tsconfig.json` 是 solution 风格（`"files": []`，只有 `references`），工具会报错并列出它引用的子 tsconfig，改传其中覆盖源码的那个即可（例如 Hono 的 `tsconfig.build.json`）。
+
+## 在真实项目上的表现
+
+以 [Hono](https://github.com/honojs/hono)（`src/` 下 188 个非测试源文件）为例：
+
+- 约 1.2 秒生成 188 个节点、517 条边，两次运行输出逐字节一致。
+- 项目内相对 import 解析失败 0 条；1039 个具名导入全部追到了真正的声明文件（穿透 barrel）。
+- 抽查与源码一致：`utils/jwt/jwt.ts → types.ts` 导入 14 个类 + 1 个类型、25 处 `new`；唯一的孤立节点 `utils/filepath.ts` 确实只被它自己的测试引用。
+
+## 事实层：图是怎么算出来的
+
+**节点**：项目自身的每个 `.ts` / `.tsx` 文件；ID 是相对 tsconfig 所在目录的 POSIX 路径。`node_modules`、`.d.ts`、测试文件不算。
+
+**边**由三类信号决定：
+
+1. **import 关系**：按导入的符号数计数。`import type` 按 0.5 计（弱耦合）。经过 barrel 文件（`index.ts` 再导出）时，会一路追到真正声明该符号的文件，而不是停在 `index.ts`。
+2. **函数调用**：统计跨文件的静态调用点，包括普通调用、`new`、以及 **JSX 组件**（否则 React 项目的组件关系会全部丢失）。
+3. **目录距离**：`d = depth(A) + depth(B) − 2·depth(公共祖先)`，同目录为 0，兄弟目录为 2。
+
+**权重公式**：
+
+```
+w(a,b) = (α·I + β·ln(1 + C)) · (λ + (1−λ)·e^(−d/τ))
+```
+
+- `I`：双向导入符号数（type 导入 × 0.5）；`C`：双向调用点数，用 log 抑制长尾。
+- 默认 `α=1, β=1, λ=0.3, τ=2`。
+- 目录距离**只作为已有边的乘数**，不会单独创造边：既避免稠密图，也避免目录结构压过真实依赖；下限 λ 保证跨模块的真实依赖不会被抹掉。
+
+完整的计数口径和一个逐条推导的例子见 [test/fixtures/mini.expected.md](test/fixtures/mini.expected.md)。
+
+### graph.json
+
+```jsonc
+{
+  "schemaVersion": 1,
+  "root": "/abs/path/to/project",
+  "tsconfig": "tsconfig.json",
+  "params": { "alpha": 1, "beta": 1, "lambda": 0.3, "tau": 2, "typeImportFactor": 0.5 },
+  "nodes": [
+    { "id": "src/models/user.ts", "dir": "src/models", "depth": 2, "loc": 6 }
+  ],
+  "edges": [
+    {
+      "source": "src/models/user.ts",          // 无向边，source < target
+      "target": "src/services/userService.ts",
+      "forward":  { "imports": 0, "typeImports": 0, "calls": 0 },  // source → target
+      "backward": { "imports": 1, "typeImports": 0, "calls": 2 },  // target → source
+      "dirDistance": 2,
+      "weight": 1.17
+    }
+  ]
+}
+```
+
+- 保留双向的原始计数；`weight` 是合并后的无向值，供聚类使用，保留 4 位小数。
+- 节点和边都按 ID 排序，同样的输入两次输出**逐字节一致**。
+- `weight` 只由原始计数和 `params` 算出，调参不需要重新解析代码（`reweight()`）。
+
+### 已知局限
+
+- 通过接口调用时只能解析到接口定义所在文件，而不是实现。
+- 把函数当作参数传递（如 `arr.map(fn)`）不计为调用。
+- 类型位置的 `typeof import("./x")` 和非字面量的 `import(变量)` 不计入。
+- 不跟随 tsconfig 的 project references（monorepo）：一次只分析一个 tsconfig。
+- 只支持 `.ts` / `.tsx`。
+- 留给聚类阶段处理（在 Hono 上已观察到）：
+  - 枢纽文件（Hono 的 `types.ts` 被 55 个文件依赖）会把很多文件粘在一起，计划按入度归一化。
+  - 导入数是线性计入、调用数取 log，一次导入很多符号的边（如汇总再导出的 `index.ts`）权重偏高。
+
+## 项目结构
+
+```
+src/
+  cli.ts        命令行：codemap analyze <tsconfig> [-o graph.json] [--include-tests]
+  build.ts      组装：节点、合并计数、无向边、排序、序列化
+  load.ts       加载项目、筛选源文件、文件 ID
+  resolve.ts    symbol / 模块路径 → 文件 ID（imports 与 calls 共用）
+  imports.ts    信号 (a)：import 关系
+  calls.ts      信号 (b)：调用关系
+  distance.ts   信号 (c)：目录距离
+  weight.ts     权重公式、reweight
+  types.ts      graph.json 类型与默认参数
+test/
+  fixtures/mini/              约 10 个文件的 fixture，刻意覆盖 barrel、import type、
+                              动态 import、类方法、JSX、循环导入、paths 别名
+  fixtures/mini.expected.json 手写的期望输出
+  fixtures/mini.expected.md   期望值的逐条推导
+  fixtures/solution/          solution 风格 tsconfig，测试报错提示
+  *.test.ts                   各模块单测 + 整图逐字节快照测试
+```
+
+## 开发
+
+```bash
+npm test
+```
+
+```bash
+npm run typecheck
+```
+
+技术栈：TypeScript（ESM）、[ts-morph](https://ts-morph.com/)、commander、vitest、tsx。
