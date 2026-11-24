@@ -1,8 +1,9 @@
 import path from "node:path";
 import { collectCalls } from "./calls.ts";
+import { posixRelative } from "./discover.ts";
 import { dirDepth, dirDistance } from "./distance.ts";
 import { collectImports } from "./imports.ts";
-import { compareIds, fileId, loadProject, type LoadOptions } from "./load.ts";
+import { compareIds, fileId, loadProject, type LoadedProject, type LoadOptions } from "./load.ts";
 import { DEFAULT_PARAMS, type Graph, type GraphEdge, type GraphNode, type PairCounts, type Params } from "./types.ts";
 import { reweight } from "./weight.ts";
 
@@ -10,15 +11,20 @@ export interface BuildOptions extends LoadOptions {
   params?: Partial<Params>;
 }
 
-/** Load the project, collect signals, and assemble a deterministic graph. */
-export function buildGraph(tsconfigPath: string, options: BuildOptions = {}): Graph {
-  const params: Params = { ...DEFAULT_PARAMS, ...options.params };
-  const { root, files } = loadProject(tsconfigPath, options);
+/** Load the project (tsconfig or directory), collect signals, and assemble a deterministic graph. */
+export function buildGraph(entryPath: string, options: BuildOptions = {}): Graph {
+  return assembleGraph(loadProject(entryPath, options), options.params);
+}
+
+/** Assemble a graph from an already loaded project. */
+export function assembleGraph(loaded: LoadedProject, paramOverrides: Partial<Params> = {}): Graph {
+  const params: Params = { ...DEFAULT_PARAMS, ...paramOverrides };
+  const { root, entry, files, tsconfigOf } = loaded;
 
   const nodes: GraphNode[] = files.map((sf) => {
     const id = fileId(sf, root);
     const dir = parentDir(id);
-    return { id, dir, depth: dirDepth(dir), loc: countLoc(sf.getFullText()) };
+    return { id, dir, depth: dirDepth(dir), loc: countLoc(sf.getFullText()), tsconfig: tsconfigOf.get(id)! };
   });
   const dirOf = new Map(nodes.map((n) => [n.id, n.dir]));
 
@@ -45,9 +51,9 @@ export function buildGraph(tsconfigPath: string, options: BuildOptions = {}): Gr
   }
 
   const graph: Graph = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     root,
-    tsconfig: path.relative(root, path.resolve(tsconfigPath)).split(path.sep).join("/"),
+    tsconfig: posixRelative(root, entry),
     params,
     nodes,
     edges: [...edges.values()].sort((a, b) => compareIds(a.source, b.source) || compareIds(a.target, b.target)),

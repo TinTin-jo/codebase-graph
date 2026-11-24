@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "root": "<root>",
   "tsconfig": "tsconfig.json",
   "params": {
@@ -14,61 +14,71 @@
       "id": "src/index.ts",
       "dir": "src",
       "depth": 1,
-      "loc": 5
+      "loc": 5,
+      "tsconfig": "tsconfig.json"
     },
     {
       "id": "src/lazy.ts",
       "dir": "src",
       "depth": 1,
-      "loc": 3
+      "loc": 3,
+      "tsconfig": "tsconfig.json"
     },
     {
       "id": "src/models/index.ts",
       "dir": "src/models",
       "depth": 2,
-      "loc": 2
+      "loc": 2,
+      "tsconfig": "tsconfig.json"
     },
     {
       "id": "src/models/order.ts",
       "dir": "src/models",
       "depth": 2,
-      "loc": 8
+      "loc": 8,
+      "tsconfig": "tsconfig.json"
     },
     {
       "id": "src/models/user.ts",
       "dir": "src/models",
       "depth": 2,
-      "loc": 6
+      "loc": 6,
+      "tsconfig": "tsconfig.json"
     },
     {
       "id": "src/services/orderService.ts",
       "dir": "src/services",
       "depth": 2,
-      "loc": 9
+      "loc": 9,
+      "tsconfig": "tsconfig.json"
     },
     {
       "id": "src/services/userService.ts",
       "dir": "src/services",
       "depth": 2,
-      "loc": 11
+      "loc": 11,
+      "tsconfig": "tsconfig.json"
     },
     {
       "id": "src/ui/App.tsx",
       "dir": "src/ui",
       "depth": 2,
-      "loc": 13
+      "loc": 13,
+      "tsconfig": "tsconfig.json"
     },
     {
       "id": "src/ui/UserCard.tsx",
       "dir": "src/ui",
       "depth": 2,
-      "loc": 5
+      "loc": 5,
+      "tsconfig": "tsconfig.json"
     },
     {
       "id": "src/utils/format.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 6
+      "loc": 6,
+      "tsconfig": "tsconfig.json"
     }
   ],
   "edges": [

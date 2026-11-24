@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "root": "~/Projects/samples/hono",
   "tsconfig": "tsconfig.build.json",
   "params": {
@@ -14,1129 +14,1317 @@
       "id": "src/adapter/aws-lambda/conninfo.ts",
       "dir": "src/adapter/aws-lambda",
       "depth": 3,
-      "loc": 68
+      "loc": 68,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/aws-lambda/handler.ts",
       "dir": "src/adapter/aws-lambda",
       "depth": 3,
-      "loc": 640
+      "loc": 640,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/aws-lambda/index.ts",
       "dir": "src/adapter/aws-lambda",
       "depth": 3,
-      "loc": 17
+      "loc": 17,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/aws-lambda/types.ts",
       "dir": "src/adapter/aws-lambda",
       "depth": 3,
-      "loc": 185
+      "loc": 185,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/bun/conninfo.ts",
       "dir": "src/adapter/bun",
       "depth": 3,
-      "loc": 39
+      "loc": 39,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/bun/index.ts",
       "dir": "src/adapter/bun",
       "depth": 3,
-      "loc": 14
+      "loc": 14,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/bun/serve-static.ts",
       "dir": "src/adapter/bun",
       "depth": 3,
-      "loc": 34
+      "loc": 34,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/bun/server.ts",
       "dir": "src/adapter/bun",
       "depth": 3,
-      "loc": 14
+      "loc": 14,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/bun/ssg.ts",
       "dir": "src/adapter/bun",
       "depth": 3,
-      "loc": 26
+      "loc": 26,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/bun/websocket.ts",
       "dir": "src/adapter/bun",
       "depth": 3,
-      "loc": 119
+      "loc": 119,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/cloudflare-pages/conninfo.ts",
       "dir": "src/adapter/cloudflare-pages",
       "depth": 3,
-      "loc": 26
+      "loc": 26,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/cloudflare-pages/handler.ts",
       "dir": "src/adapter/cloudflare-pages",
       "depth": 3,
-      "loc": 119
+      "loc": 119,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/cloudflare-pages/index.ts",
       "dir": "src/adapter/cloudflare-pages",
       "depth": 3,
-      "loc": 11
+      "loc": 11,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/cloudflare-workers/conninfo.ts",
       "dir": "src/adapter/cloudflare-workers",
       "depth": 3,
-      "loc": 9
+      "loc": 9,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/cloudflare-workers/index.ts",
       "dir": "src/adapter/cloudflare-workers",
       "depth": 3,
-      "loc": 11
+      "loc": 11,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/cloudflare-workers/serve-static-module.ts",
       "dir": "src/adapter/cloudflare-workers",
       "depth": 3,
-      "loc": 10
+      "loc": 10,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/cloudflare-workers/serve-static.ts",
       "dir": "src/adapter/cloudflare-workers",
       "depth": 3,
-      "loc": 43
+      "loc": 43,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/cloudflare-workers/utils.ts",
       "dir": "src/adapter/cloudflare-workers",
       "depth": 3,
-      "loc": 50
+      "loc": 50,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/cloudflare-workers/websocket.ts",
       "dir": "src/adapter/cloudflare-workers",
       "depth": 3,
-      "loc": 50
+      "loc": 50,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/deno/conninfo.ts",
       "dir": "src/adapter/deno",
       "depth": 3,
-      "loc": 17
+      "loc": 17,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/deno/index.ts",
       "dir": "src/adapter/deno",
       "depth": 3,
-      "loc": 12
+      "loc": 12,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/deno/serve-static.ts",
       "dir": "src/adapter/deno",
       "depth": 3,
-      "loc": 42
+      "loc": 42,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/deno/ssg.ts",
       "dir": "src/adapter/deno",
       "depth": 3,
-      "loc": 27
+      "loc": 27,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/deno/websocket.ts",
       "dir": "src/adapter/deno",
       "depth": 3,
-      "loc": 36
+      "loc": 36,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/lambda-edge/conninfo.ts",
       "dir": "src/adapter/lambda-edge",
       "depth": 3,
-      "loc": 16
+      "loc": 16,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/lambda-edge/handler.ts",
       "dir": "src/adapter/lambda-edge",
       "depth": 3,
-      "loc": 238
+      "loc": 238,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/lambda-edge/index.ts",
       "dir": "src/adapter/lambda-edge",
       "depth": 3,
-      "loc": 17
+      "loc": 17,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/netlify/conninfo.ts",
       "dir": "src/adapter/netlify",
       "depth": 3,
-      "loc": 55
+      "loc": 55,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/netlify/handler.ts",
       "dir": "src/adapter/netlify",
       "depth": 3,
-      "loc": 12
+      "loc": 12,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/netlify/index.ts",
       "dir": "src/adapter/netlify",
       "depth": 3,
-      "loc": 9
+      "loc": 9,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/netlify/mod.ts",
       "dir": "src/adapter/netlify",
       "depth": 3,
-      "loc": 2
+      "loc": 2,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/service-worker/handler.ts",
       "dir": "src/adapter/service-worker",
       "depth": 3,
-      "loc": 38
+      "loc": 38,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/service-worker/index.ts",
       "dir": "src/adapter/service-worker",
       "depth": 3,
-      "loc": 38
+      "loc": 38,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/service-worker/types.ts",
       "dir": "src/adapter/service-worker",
       "depth": 3,
-      "loc": 16
+      "loc": 16,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/vercel/conninfo.ts",
       "dir": "src/adapter/vercel",
       "depth": 3,
-      "loc": 10
+      "loc": 10,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/vercel/handler.ts",
       "dir": "src/adapter/vercel",
       "depth": 3,
-      "loc": 10
+      "loc": 10,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/adapter/vercel/index.ts",
       "dir": "src/adapter/vercel",
       "depth": 3,
-      "loc": 10
+      "loc": 10,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/client/client.ts",
       "dir": "src/client",
       "depth": 2,
-      "loc": 226
+      "loc": 226,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/client/fetch-result-please.ts",
       "dir": "src/client",
       "depth": 2,
-      "loc": 81
+      "loc": 81,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/client/index.ts",
       "dir": "src/client",
       "depth": 2,
-      "loc": 16
+      "loc": 16,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/client/types.ts",
       "dir": "src/client",
       "depth": 2,
-      "loc": 357
+      "loc": 357,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/client/utils.ts",
       "dir": "src/client",
       "depth": 2,
-      "loc": 103
+      "loc": 103,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/compose.ts",
       "dir": "src",
       "depth": 1,
-      "loc": 66
+      "loc": 66,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/context.ts",
       "dir": "src",
       "depth": 1,
-      "loc": 742
+      "loc": 742,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/accepts/accepts.ts",
       "dir": "src/helper/accepts",
       "depth": 3,
-      "loc": 86
+      "loc": 86,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/accepts/index.ts",
       "dir": "src/helper/accepts",
       "depth": 3,
-      "loc": 5
+      "loc": 5,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/adapter/index.ts",
       "dir": "src/helper/adapter",
       "depth": 3,
-      "loc": 74
+      "loc": 74,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/conninfo/index.ts",
       "dir": "src/helper/conninfo",
       "depth": 3,
-      "loc": 5
+      "loc": 5,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/conninfo/types.ts",
       "dir": "src/helper/conninfo",
       "depth": 3,
-      "loc": 39
+      "loc": 39,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/cookie/index.ts",
       "dir": "src/helper/cookie",
       "depth": 3,
-      "loc": 135
+      "loc": 135,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/css/common.ts",
       "dir": "src/helper/css",
       "depth": 3,
-      "loc": 296
+      "loc": 296,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/css/index.ts",
       "dir": "src/helper/css",
       "depth": 3,
-      "loc": 226
+      "loc": 226,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/dev/index.ts",
       "dir": "src/helper/dev",
       "depth": 3,
-      "loc": 68
+      "loc": 68,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/factory/index.ts",
       "dir": "src/helper/factory",
       "depth": 3,
-      "loc": 356
+      "loc": 356,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/html/index.ts",
       "dir": "src/helper/html",
       "depth": 3,
-      "loc": 51
+      "loc": 51,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/proxy/index.ts",
       "dir": "src/helper/proxy",
       "depth": 3,
-      "loc": 183
+      "loc": 183,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/route/index.ts",
       "dir": "src/helper/route",
       "depth": 3,
-      "loc": 132
+      "loc": 132,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/ssg/index.ts",
       "dir": "src/helper/ssg",
       "depth": 3,
-      "loc": 13
+      "loc": 13,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/ssg/middleware.ts",
       "dir": "src/helper/ssg",
       "depth": 3,
-      "loc": 74
+      "loc": 74,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/ssg/plugins.ts",
       "dir": "src/helper/ssg",
       "depth": 3,
-      "loc": 68
+      "loc": 68,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/ssg/ssg.ts",
       "dir": "src/helper/ssg",
       "depth": 3,
-      "loc": 438
+      "loc": 438,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/ssg/utils.ts",
       "dir": "src/helper/ssg",
       "depth": 3,
-      "loc": 100
+      "loc": 100,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/streaming/index.ts",
       "dir": "src/helper/streaming",
       "depth": 3,
-      "loc": 8
+      "loc": 8,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/streaming/sse.ts",
       "dir": "src/helper/streaming",
       "depth": 3,
-      "loc": 86
+      "loc": 86,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/streaming/stream.ts",
       "dir": "src/helper/streaming",
       "depth": 3,
-      "loc": 40
+      "loc": 40,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/streaming/text.ts",
       "dir": "src/helper/streaming",
       "depth": 3,
-      "loc": 14
+      "loc": 14,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/streaming/utils.ts",
       "dir": "src/helper/streaming",
       "depth": 3,
-      "loc": 11
+      "loc": 11,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/testing/index.ts",
       "dir": "src/helper/testing",
       "depth": 3,
-      "loc": 23
+      "loc": 23,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/helper/websocket/index.ts",
       "dir": "src/helper/websocket",
       "depth": 3,
-      "loc": 128
+      "loc": 128,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/hono-base.ts",
       "dir": "src",
       "depth": 1,
-      "loc": 510
+      "loc": 510,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/hono.ts",
       "dir": "src",
       "depth": 1,
-      "loc": 33
+      "loc": 33,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/http-exception.ts",
       "dir": "src",
       "depth": 1,
-      "loc": 73
+      "loc": 73,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/index.ts",
       "dir": "src",
       "depth": 1,
-      "loc": 50
+      "loc": 50,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/base.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 445
+      "loc": 445,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/children.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 19
+      "loc": 19,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/components.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 237
+      "loc": 237,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/constants.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 6
+      "loc": 6,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/context.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 240
+      "loc": 240,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/client.ts",
       "dir": "src/jsx/dom",
       "depth": 3,
-      "loc": 82
+      "loc": 82,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/components.ts",
       "dir": "src/jsx/dom",
       "depth": 3,
-      "loc": 37
+      "loc": 37,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/context.ts",
       "dir": "src/jsx/dom",
       "depth": 3,
-      "loc": 49
+      "loc": 49,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/css.ts",
       "dir": "src/jsx/dom",
       "depth": 3,
-      "loc": 232
+      "loc": 232,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/hooks/index.ts",
       "dir": "src/jsx/dom/hooks",
       "depth": 4,
-      "loc": 83
+      "loc": 83,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/index.ts",
       "dir": "src/jsx/dom",
       "depth": 3,
-      "loc": 159
+      "loc": 159,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/intrinsic-element/components.ts",
       "dir": "src/jsx/dom/intrinsic-element",
       "depth": 4,
-      "loc": 401
+      "loc": 401,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/jsx-dev-runtime.ts",
       "dir": "src/jsx/dom",
       "depth": 3,
-      "loc": 20
+      "loc": 20,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/jsx-runtime.ts",
       "dir": "src/jsx/dom",
       "depth": 3,
-      "loc": 7
+      "loc": 7,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/render.ts",
       "dir": "src/jsx/dom",
       "depth": 3,
-      "loc": 814
+      "loc": 814,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/server.ts",
       "dir": "src/jsx/dom",
       "depth": 3,
-      "loc": 67
+      "loc": 67,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/dom/utils.ts",
       "dir": "src/jsx/dom",
       "depth": 3,
-      "loc": 6
+      "loc": 6,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/hooks/index.ts",
       "dir": "src/jsx/hooks",
       "depth": 3,
-      "loc": 383
+      "loc": 383,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/index.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 109
+      "loc": 109,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/intrinsic-element/common.ts",
       "dir": "src/jsx/intrinsic-element",
       "depth": 3,
-      "loc": 18
+      "loc": 18,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/intrinsic-element/components.ts",
       "dir": "src/jsx/intrinsic-element",
       "depth": 3,
-      "loc": 193
+      "loc": 193,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/intrinsic-elements.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 854
+      "loc": 854,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/jsx-dev-runtime.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 24
+      "loc": 24,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/jsx-runtime.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 46
+      "loc": 46,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/streaming.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 215
+      "loc": 215,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/types.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 34
+      "loc": 34,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/jsx/utils.ts",
       "dir": "src/jsx",
       "depth": 2,
-      "loc": 192
+      "loc": 192,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/basic-auth/index.ts",
       "dir": "src/middleware/basic-auth",
       "depth": 3,
-      "loc": 144
+      "loc": 144,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/bearer-auth/index.ts",
       "dir": "src/middleware/bearer-auth",
       "depth": 3,
-      "loc": 210
+      "loc": 210,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/body-limit/index.ts",
       "dir": "src/middleware/body-limit",
       "depth": 3,
-      "loc": 101
+      "loc": 101,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/cache/index.ts",
       "dir": "src/middleware/cache",
       "depth": 3,
-      "loc": 290
+      "loc": 290,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/combine/index.ts",
       "dir": "src/middleware/combine",
       "depth": 3,
-      "loc": 163
+      "loc": 163,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/compress/index.ts",
       "dir": "src/middleware/compress",
       "depth": 3,
-      "loc": 126
+      "loc": 126,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/context-storage/index.ts",
       "dir": "src/middleware/context-storage",
       "depth": 3,
-      "loc": 54
+      "loc": 54,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/cors/index.ts",
       "dir": "src/middleware/cors",
       "depth": 3,
-      "loc": 147
+      "loc": 147,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/csrf/index.ts",
       "dir": "src/middleware/csrf",
       "depth": 3,
-      "loc": 140
+      "loc": 140,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/etag/digest.ts",
       "dir": "src/middleware/etag",
       "depth": 3,
-      "loc": 83
+      "loc": 83,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/etag/index.ts",
       "dir": "src/middleware/etag",
       "depth": 3,
-      "loc": 121
+      "loc": 121,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/ip-restriction/index.ts",
       "dir": "src/middleware/ip-restriction",
       "depth": 3,
-      "loc": 259
+      "loc": 259,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/jsx-renderer/index.ts",
       "dir": "src/middleware/jsx-renderer",
       "depth": 3,
-      "loc": 151
+      "loc": 151,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/jwk/index.ts",
       "dir": "src/middleware/jwk",
       "depth": 3,
-      "loc": 1
+      "loc": 1,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/jwk/jwk.ts",
       "dir": "src/middleware/jwk",
       "depth": 3,
-      "loc": 178
+      "loc": 178,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/jwt/index.ts",
       "dir": "src/middleware/jwt",
       "depth": 3,
-      "loc": 8
+      "loc": 8,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/jwt/jwt.ts",
       "dir": "src/middleware/jwt",
       "depth": 3,
-      "loc": 175
+      "loc": 175,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/language/index.ts",
       "dir": "src/middleware/language",
       "depth": 3,
-      "loc": 12
+      "loc": 12,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/language/language.ts",
       "dir": "src/middleware/language",
       "depth": 3,
-      "loc": 282
+      "loc": 282,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/logger/index.ts",
       "dir": "src/middleware/logger",
       "depth": 3,
-      "loc": 80
+      "loc": 80,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/method-not-allowed/index.ts",
       "dir": "src/middleware/method-not-allowed",
       "depth": 3,
-      "loc": 123
+      "loc": 123,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/method-override/index.ts",
       "dir": "src/middleware/method-override",
       "depth": 3,
-      "loc": 142
+      "loc": 142,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/mount/index.ts",
       "dir": "src/middleware/mount",
       "depth": 3,
-      "loc": 99
+      "loc": 99,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/powered-by/index.ts",
       "dir": "src/middleware/powered-by",
       "depth": 3,
-      "loc": 33
+      "loc": 33,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/pretty-json/index.ts",
       "dir": "src/middleware/pretty-json",
       "depth": 3,
-      "loc": 62
+      "loc": 62,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/request-id/index.ts",
       "dir": "src/middleware/request-id",
       "depth": 3,
-      "loc": 6
+      "loc": 6,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/request-id/request-id.ts",
       "dir": "src/middleware/request-id",
       "depth": 3,
-      "loc": 54
+      "loc": 54,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/secure-headers/index.ts",
       "dir": "src/middleware/secure-headers",
       "depth": 3,
-      "loc": 7
+      "loc": 7,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/secure-headers/permissions-policy.ts",
       "dir": "src/middleware/secure-headers",
       "depth": 3,
-      "loc": 97
+      "loc": 97,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/secure-headers/secure-headers.ts",
       "dir": "src/middleware/secure-headers",
       "depth": 3,
-      "loc": 302
+      "loc": 302,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/serve-static/index.ts",
       "dir": "src/middleware/serve-static",
       "depth": 3,
-      "loc": 114
+      "loc": 114,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/serve-static/path.ts",
       "dir": "src/middleware/serve-static",
       "depth": 3,
-      "loc": 21
+      "loc": 21,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/timeout/index.ts",
       "dir": "src/middleware/timeout",
       "depth": 3,
-      "loc": 53
+      "loc": 53,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/timing/index.ts",
       "dir": "src/middleware/timing",
       "depth": 3,
-      "loc": 6
+      "loc": 6,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/timing/timing.ts",
       "dir": "src/middleware/timing",
       "depth": 3,
-      "loc": 231
+      "loc": 231,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/middleware/trailing-slash/index.ts",
       "dir": "src/middleware/trailing-slash",
       "depth": 3,
-      "loc": 145
+      "loc": 145,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/preset/quick.ts",
       "dir": "src/preset",
       "depth": 2,
-      "loc": 22
+      "loc": 22,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/preset/tiny.ts",
       "dir": "src/preset",
       "depth": 2,
-      "loc": 18
+      "loc": 18,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/request.ts",
       "dir": "src",
       "depth": 1,
-      "loc": 482
+      "loc": 482,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/request/constants.ts",
       "dir": "src/request",
       "depth": 2,
-      "loc": 1
+      "loc": 1,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router.ts",
       "dir": "src",
       "depth": 1,
-      "loc": 97
+      "loc": 97,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/linear-router/index.ts",
       "dir": "src/router/linear-router",
       "depth": 3,
-      "loc": 5
+      "loc": 5,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/linear-router/router.ts",
       "dir": "src/router/linear-router",
       "depth": 3,
-      "loc": 137
+      "loc": 137,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/pattern-router/index.ts",
       "dir": "src/router/pattern-router",
       "depth": 3,
-      "loc": 5
+      "loc": 5,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/pattern-router/router.ts",
       "dir": "src/router/pattern-router",
       "depth": 3,
-      "loc": 44
+      "loc": 44,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/reg-exp-router/index.ts",
       "dir": "src/router/reg-exp-router",
       "depth": 3,
-      "loc": 6
+      "loc": 6,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/reg-exp-router/matcher.ts",
       "dir": "src/router/reg-exp-router",
       "depth": 3,
-      "loc": 26
+      "loc": 26,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/reg-exp-router/node.ts",
       "dir": "src/router/reg-exp-router",
       "depth": 3,
-      "loc": 152
+      "loc": 152,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/reg-exp-router/prepared-router.ts",
       "dir": "src/router/reg-exp-router",
       "depth": 3,
-      "loc": 149
+      "loc": 149,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/reg-exp-router/router.ts",
       "dir": "src/router/reg-exp-router",
       "depth": 3,
-      "loc": 151
+      "loc": 151,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/reg-exp-router/trie.ts",
       "dir": "src/router/reg-exp-router",
       "depth": 3,
-      "loc": 72
+      "loc": 72,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/smart-router/index.ts",
       "dir": "src/router/smart-router",
       "depth": 3,
-      "loc": 5
+      "loc": 5,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/smart-router/router.ts",
       "dir": "src/router/smart-router",
       "depth": 3,
-      "loc": 57
+      "loc": 57,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/trie-router/index.ts",
       "dir": "src/router/trie-router",
       "depth": 3,
-      "loc": 5
+      "loc": 5,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/trie-router/node.ts",
       "dir": "src/router/trie-router",
       "depth": 3,
-      "loc": 187
+      "loc": 187,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/trie-router/router.ts",
       "dir": "src/router/trie-router",
       "depth": 3,
-      "loc": 15
+      "loc": 15,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/router/utils.ts",
       "dir": "src/router",
       "depth": 2,
-      "loc": 1
+      "loc": 1,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/types.ts",
       "dir": "src",
       "depth": 1,
-      "loc": 2660
+      "loc": 2660,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/accept.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 250
+      "loc": 250,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/basic-auth.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 20
+      "loc": 20,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/body.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 238
+      "loc": 238,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/buffer.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 98
+      "loc": 98,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/color.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 50
+      "loc": 50,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/compress.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 9
+      "loc": 9,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/concurrent.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 50
+      "loc": 50,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/constants.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 4
+      "loc": 4,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/cookie.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 237
+      "loc": 237,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/crypto.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 49
+      "loc": 49,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/encode.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 30
+      "loc": 30,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/filepath.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 47
+      "loc": 47,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/handler.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 13
+      "loc": 13,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/headers.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 350
+      "loc": 350,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/html.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 159
+      "loc": 159,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/http-status.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 67
+      "loc": 67,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/ipaddr.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 332
+      "loc": 332,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/jwt/index.ts",
       "dir": "src/utils/jwt",
       "depth": 3,
-      "loc": 6
+      "loc": 6,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/jwt/jwa.ts",
       "dir": "src/utils/jwt",
       "depth": 3,
-      "loc": 33
+      "loc": 33,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/jwt/jws.ts",
       "dir": "src/utils/jwt",
       "depth": 3,
-      "loc": 222
+      "loc": 222,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/jwt/jwt.ts",
       "dir": "src/utils/jwt",
       "depth": 3,
-      "loc": 259
+      "loc": 259,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/jwt/types.ts",
       "dir": "src/utils/jwt",
       "depth": 3,
-      "loc": 137
+      "loc": 137,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/jwt/utf8.ts",
       "dir": "src/utils/jwt",
       "depth": 3,
-      "loc": 6
+      "loc": 6,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/mime.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 88
+      "loc": 88,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/stream.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 95
+      "loc": 95,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/types.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 104
+      "loc": 104,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/utils/url.ts",
       "dir": "src/utils",
       "depth": 2,
-      "loc": 292
+      "loc": 292,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/validator/index.ts",
       "dir": "src/validator",
       "depth": 2,
-      "loc": 7
+      "loc": 7,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/validator/utils.ts",
       "dir": "src/validator",
       "depth": 2,
-      "loc": 64
+      "loc": 64,
+      "tsconfig": "tsconfig.build.json"
     },
     {
       "id": "src/validator/validator.ts",
       "dir": "src/validator",
       "depth": 2,
-      "loc": 171
+      "loc": 171,
+      "tsconfig": "tsconfig.build.json"
     }
   ],
   "edges": [

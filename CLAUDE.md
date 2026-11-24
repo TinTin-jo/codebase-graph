@@ -32,6 +32,7 @@
 | 6 | `calls.ts` | ✅ |
 | 7 | `build.ts` 组装、确定性输出、`reweight`、整图快照测试 | ✅ |
 | 8 | Hono 真实验证 + 修复 solution tsconfig 静默空图 | ✅ |
+| 9 | 自动探测 tsconfig：沿 references 合并分析、节点记录归属配置、schema v2（issue #1） | ✅（待用户提交） |
 
 **事实层已完成。下一阶段：分层聚类（尚未出方案）。**
 
@@ -41,7 +42,8 @@
 - 相对 import 未解析 0 条；具名导入 1039 个全部解析到声明文件
 - 人工抽查一致：`utils/jwt/jwt.ts → types.ts` = i14 t1 c25；`client/client.ts → utils.ts` = i6 c9；`utils/filepath.ts` 孤立属实（仅被自己的测试引用）
 - 权重分布：中位数 0.94，p95 4.1，最大 17.8；186 条边（36%）只有 type 导入
-- 发现并修复：solution 风格 tsconfig（`files: []` + `references`）会静默输出空图 → 现在报错并列出 references
+- 发现并修复：solution 风格 tsconfig（`files: []` + `references`）会静默输出空图 → 先改为报错（75e9d89），后在第 9 步改为自动跟随 references
+- 第 9 步后以目录为入口（`codemap analyze ~/Projects/samples/hono`）：194 节点 / 522 边（build 188 + perf-measures 2 + runtime-tests 4；多出的 5 条边来自 `runtime-tests/workerd/index.ts → src/*`）；`src/` 子图与单配置结果逐字节一致；约 1.5 s、峰值内存 590 MB（建 5 个 Project）
 
 ### 留给聚类阶段的问题（验证中观察到，暂不改事实层）
 1. **汇总型 index 文件权重偏高**：`jsx/index.ts`、`jsx/dom/index.ts` 各导入 20 个 hooks 再导出，与 hooks 的边权重 14.5 / 11.2，排进前五。"汇总再导出"≠"使用"，可能把 hooks 拉向 index
@@ -50,13 +52,17 @@
 
 ## 事实层规格
 
-**输入**：一个可编译的 TypeScript 项目（tsconfig 路径）
+**输入**：一个可编译的 TypeScript 项目（tsconfig 路径或项目目录）
 **输出**：`graph.json`，每个文件是一个 node，有关联的文件之间有 edge。
 
 ### 范围
-- 用 ts-morph 以项目 tsconfig 建 `Project`；root = tsconfig 所在目录
+- 入口：tsconfig 文件或目录（目录取 `<dir>/tsconfig.json`）；root = 入口 tsconfig 所在目录
+- 从入口出发按声明顺序深度优先跟随 `references`（`ts.getParsedCommandLineOfConfigFile`，`extends`/`${configDir}` 自动生效；已访问去重；引用不存在则警告跳过）
+- 归属：一个文件被多个配置包含时，归第一个包含它的配置（与 tsserver 一致）；每个拥有文件的配置建一个 ts-morph `Project`，文件从其归属配置的 Project 中取，按该配置的选项解析（`paths` 等）；所有文件合并成一张图
+- 探测表（每个配置的 owned / included 文件数，未用标 unused）打印到 stderr
 - 只包含 root 下项目自身 `.ts/.tsx`；排除 `node_modules`、`.d.ts`（含 lib）；测试文件（`*.test|spec.ts(x)`、`__tests__/`）默认排除，`--include-tests` 可包含
-- 筛选后一个文件都没有时报错（不输出空图）；solution 风格 tsconfig 会列出其 references 让用户改传，不自动跟随
+- 合并后一个文件都没有时报错（不输出空图），列出搜索过的配置及各自文件数
+- 已知局限：不被 `references` 引用的嵌套 tsconfig 不会被发现（如无根配置的 monorepo）；monorepo 跨包导入若解析到未构建的 `dist/*.d.ts`，边会丢
 - 节点 ID = 相对 root 的 POSIX 路径；`dir` 为其父目录（root 下为 `""`，depth 0）；`loc` = 非空行数
 - ID 比较一律用 `compareIds`（按 code unit，不用 localeCompare）
 
@@ -90,12 +96,12 @@ P(d)   = λ + (1−λ)·e^(−d/τ)
 ### graph.json 格式
 ```jsonc
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "root": "/abs/path/to/project",
-  "tsconfig": "tsconfig.json",          // 相对 root
+  "tsconfig": "tsconfig.json",          // 入口配置，相对 root
   "params": { "alpha": 1, "beta": 1, "lambda": 0.3, "tau": 2, "typeImportFactor": 0.5 },
   "nodes": [
-    { "id": "src/auth/session.ts", "dir": "src/auth", "depth": 2, "loc": 210 }
+    { "id": "src/auth/session.ts", "dir": "src/auth", "depth": 2, "loc": 210, "tsconfig": "tsconfig.app.json" }  // tsconfig：归属配置
   ],
   "edges": [
     {
@@ -110,6 +116,7 @@ P(d)   = λ + (1−λ)·e^(−d/τ)
 }
 ```
 - 保留有向原始计数；`weight` 是无向合并值，供聚类使用
+- 节点 `tsconfig` 记录归属配置，为后续聚类（配置边界≈包边界）、排查漏边、Diff、增量分析保留可追溯性；配置列表可由节点汇总，顶层不重复存
 - 节点、边按 ID 排序，同样输入两次输出逐字节一致；序列化统一走 `serializeGraph`（2 空格缩进 + 结尾换行）
 
 ## 技术栈与结构
@@ -118,9 +125,10 @@ P(d)   = λ + (1−λ)·e^(−d/τ)
 - 注意：`typescript` 装的是 7.x（原生编译器），只用于给本项目做 typecheck；ts-morph 分析目标项目用的是它自带的 TS 6.0
 ```
 src/
-  cli.ts        # codemap analyze <tsconfig> [-o graph.json] [--include-tests]
-  build.ts      # buildGraph、serializeGraph：节点、合并计数、无向边、排序
-  load.ts       # loadProject、fileId、compareIds
+  cli.ts        # codemap analyze <path> [-o graph.json] [--include-tests]；探测表打到 stderr
+  build.ts      # buildGraph（= loadProject + assembleGraph）、serializeGraph
+  discover.ts   # resolveEntry、discoverConfigs（跟随 references、归属、按路径筛选）
+  load.ts       # loadProject（每个拥有文件的配置建一个 Project）、fileId、compareIds
   resolve.ts    # FileIndex（symbol/模块路径 → 节点 ID）、addCount
   imports.ts    # (a)
   calls.ts      # (b)
@@ -131,18 +139,21 @@ test/
   fixtures/mini/               # 10 个分析文件 + jsx.d.ts + format.test.ts（应被排除）
   fixtures/mini.expected.json  # 手写期望；root 用占位符 "<root>"
   fixtures/mini.expected.md    # 期望值逐条推导
-  fixtures/solution/           # solution 风格 tsconfig（files: [] + references → mini），测报错
+  fixtures/multi/              # Vite 形状：入口 → app / node / spec；测归属、跨配置边、按配置解析 paths
+  fixtures/multi.expected.json # 手写期望
+  fixtures/solution/           # references 指向 root 外（→ ../mini），测空文件集报错
   helpers.ts                   # 从期望图推出有向计数、flatten
   *.test.ts                    # load/distance/weight/imports/calls 单测 + graph 逐字节快照
 vitest.config.ts               # 只跑 test/*.test.ts（fixture 里的 test 文件是分析输入）
 ```
-- 脚本：`npm run analyze -- <tsconfig>`、`npm test`、`npm run typecheck`
+- 脚本：`npm run analyze -- <tsconfig 或目录>`、`npm test`、`npm run typecheck`
 
 ## 测试策略
 - fixture 刻意覆盖：barrel 再导出、`import type`、动态 import、类方法调用、JSX 组件、循环导入、tsconfig `paths` 别名
+- multi fixture 覆盖：入口不拥有文件、配置重叠时第一个优先、测试文件归 spec、跨配置的边、仅 app 配置有的 `paths` 别名、根目录节点
 - 期望值手算，权重用独立脚本计算，不调用项目代码；整图测试要求与 `mini.expected.json` 逐字节一致
 - fixture 覆盖不到的写法（`import = require`、副作用导入、可选链调用、成员 JSX、接口调用等）用 ts-morph 内存文件系统小项目补测
 - 改动计数口径时，同步更新 `mini.expected.json` 和 `mini.expected.md`
 
 ## 真实验证仓库
-Hono：已克隆在 `~/Projects/samples/hono`（`git clone --depth 1 https://github.com/honojs/hono.git`）。根目录 `tsconfig.json` 是 solution 风格，分析时传 `tsconfig.build.json`（覆盖 `src/` 全部非测试源码）。Hono 依赖未安装，不影响项目内的边。
+Hono：已克隆在 `~/Projects/samples/hono`（`git clone --depth 1 https://github.com/honojs/hono.git`）。根目录 `tsconfig.json` 是 solution 风格：传目录会合并全部配置（194 节点）；只要 `src/` 时传 `tsconfig.build.json`（188 节点）。Hono 依赖未安装，不影响项目内的边。

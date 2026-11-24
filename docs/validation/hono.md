@@ -7,7 +7,7 @@
 | 项 | 值 |
 |---|---|
 | 仓库 | [honojs/hono](https://github.com/honojs/hono)，commit `552ea02`（2026-10-11），浅克隆到 `~/Projects/samples/hono` |
-| tsconfig | `tsconfig.build.json`（覆盖 `src/**/*.ts`，排除测试）。根目录 `tsconfig.json` 是 solution 风格，不能直接用，见[发现的 bug](#发现的-bug) |
+| tsconfig | `tsconfig.build.json`（覆盖 `src/**/*.ts`，排除测试）。根目录 `tsconfig.json` 是 solution 风格，当时不能直接用，见[发现的 bug](#发现的-bug)；后来支持了自动探测，见[以目录为入口](#以目录为入口自动探测-tsconfig) |
 | 依赖 | 没装 Hono 的依赖，只影响指向外部包的边，这类边本来就会被丢弃 |
 | 机器 | macOS，Node 20.20 |
 
@@ -15,7 +15,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| [hono.graph.json](hono.graph.json) | 完整的图。`root` 已从本机绝对路径改成 `~/Projects/samples/hono` |
+| [hono.graph.json](hono.graph.json) | 完整的图（schema v2，入口 `tsconfig.build.json`）。`root` 已从本机绝对路径改成 `~/Projects/samples/hono` |
 | [hono.inspect.txt](hono.inspect.txt) | 检查脚本 [scripts/inspect.ts](../../scripts/inspect.ts) 的原始输出 |
 
 ## 总览
@@ -110,6 +110,34 @@ It is a solution-style tsconfig (project references are not followed); pass one 
   …
 ```
 
+**后续**：报错只是止血。issue #1 改为自动沿 `references` 发现并合并所有配置，见下一节。
+
+## 以目录为入口：自动探测 tsconfig
+
+issue #1 之后，可以直接传仓库目录。工具沿根 `tsconfig.json` 的 `references` 找到 8 个配置，按声明顺序决定每个文件的归属：
+
+```
+  owned  included  tsconfig
+      0         0  tsconfig.json  (unused)
+    188       188  tsconfig.build.json
+      0       188  tsconfig.spec.json  (unused)
+      2         2  perf-measures/type-check/scripts/tsconfig.json
+      0         0  runtime-tests/bun/tsconfig.json  (unused)
+      1         1  runtime-tests/fastly/tsconfig.json
+      1         1  runtime-tests/node/tsconfig.json
+      2         2  runtime-tests/workerd/tsconfig.json
+Wrote 194 nodes, 522 edges to graph.json
+```
+
+| 指标 | 结果 |
+|---|---|
+| 节点 | 194 = `tsconfig.build.json` 的 188 + `perf-measures` 2 + `runtime-tests` 4 |
+| 边 | 522 = 517 + 5 条跨配置边，都是 `runtime-tests/workerd/index.ts` 指向 `src/`（`hono.ts`、`hono-base.ts`、`context.ts`、`helper/adapter/index.ts`、`utils/color.ts`） |
+| `src/` 子图 | 节点和 517 条边与只传 `tsconfig.build.json` 时逐字节一致 ✅ |
+| `tsconfig.spec.json` | 包含全部 188 个 `src` 文件，但都已归 `tsconfig.build.json`（声明在前）；测试文件默认排除，所以它不拥有任何文件 |
+| 耗时 / 峰值内存 | 约 1.5 s / 590 MB（要为 5 个拥有文件的配置各建一个 Project；单配置时 387 MB） |
+| 确定性 | 两次运行输出逐字节相同 ✅ |
+
 ## 观察：留给聚类阶段的问题
 
 这几点不是事实层的 bug，事实层的计数都准确。问题在于把这些计数直接用作聚类权重时可能会有偏差。
@@ -126,6 +154,12 @@ git clone --depth 1 https://github.com/honojs/hono.git ~/Projects/samples/hono
 
 ```bash
 npm run analyze -- ~/Projects/samples/hono/tsconfig.build.json -o docs/validation/hono.graph.json
+```
+
+以目录为入口（合并所有配置）：
+
+```bash
+npm run analyze -- ~/Projects/samples/hono -o hono-all.graph.json
 ```
 
 ```bash

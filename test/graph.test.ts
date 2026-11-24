@@ -6,6 +6,7 @@ import { reweight } from "../src/weight.ts";
 import { MINI_TSCONFIG } from "./helpers.ts";
 
 const EXPECTED_TEXT = readFileSync("test/fixtures/mini.expected.json", "utf8");
+const MULTI_EXPECTED_TEXT = readFileSync("test/fixtures/multi.expected.json", "utf8");
 
 describe("buildGraph on fixtures/mini", () => {
   const graph = buildGraph(MINI_TSCONFIG);
@@ -16,6 +17,13 @@ describe("buildGraph on fixtures/mini", () => {
 
   it("produces byte-identical output across runs", () => {
     expect(serializeGraph(buildGraph(MINI_TSCONFIG))).toBe(serializeGraph(graph));
+  });
+});
+
+describe("buildGraph on fixtures/multi (project references)", () => {
+  it("matches the hand-written expected graph.json byte for byte", () => {
+    const graph = buildGraph("test/fixtures/multi");
+    expect(serializeGraph({ ...graph, root: "<root>" })).toBe(MULTI_EXPECTED_TEXT);
   });
 });
 
