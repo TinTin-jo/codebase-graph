@@ -34,6 +34,8 @@ export interface GraphNode {
   depth: number;
   /** Lines of code. */
   loc: number;
+  /** tsconfig that owns this file (analyzed with its options), relative to root. */
+  tsconfig: string;
 }
 
 /** Undirected edge; `source < target` lexicographically. */
@@ -49,8 +51,9 @@ export interface GraphEdge {
 }
 
 export interface Graph {
-  schemaVersion: 1;
+  schemaVersion: 2;
   root: string;
+  /** Entry tsconfig, relative to root. */
   tsconfig: string;
   params: Params;
   nodes: GraphNode[];

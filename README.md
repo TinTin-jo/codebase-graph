@@ -58,18 +58,37 @@ npm install
 ```
 
 ```bash
-npm run analyze -- path/to/your-project/tsconfig.json -o graph.json
+npm run analyze -- path/to/your-project -o graph.json
 ```
+
+参数可以是项目目录（取其中的 `tsconfig.json`），也可以是某个具体的 tsconfig。
 
 可选参数 `--include-tests`：把测试文件（`*.test.ts(x)`、`*.spec.ts(x)`、`__tests__/`）也算进图里，默认排除。
 
-如果项目根目录的 `tsconfig.json` 是 solution 风格（`"files": []`，只有 `references`），工具会报错并列出它引用的子 tsconfig，改传其中覆盖源码的那个即可（例如 Hono 的 `tsconfig.build.json`）。
+**不用自己找"正确的" tsconfig**：工具会沿 `references` 找出入口能到达的所有配置（例如 Vite 模板的 `tsconfig.app.json` / `tsconfig.node.json`），各自算出包含的文件，合并成一张图。一个文件被多个配置包含时，归 `references` 中排在最前的那个，并用该配置的编译选项（如 `paths` 别名）解析。找到了哪些配置、每个配置分到多少文件，会打印到 stderr：
+
+```
+$ npm run analyze -- ~/Projects/samples/hono
+  owned  included  tsconfig
+      0         0  tsconfig.json  (unused)
+    188       188  tsconfig.build.json
+      0       188  tsconfig.spec.json  (unused)
+      2         2  perf-measures/type-check/scripts/tsconfig.json
+      0         0  runtime-tests/bun/tsconfig.json  (unused)
+      1         1  runtime-tests/fastly/tsconfig.json
+      1         1  runtime-tests/node/tsconfig.json
+      2         2  runtime-tests/workerd/tsconfig.json
+Wrote 194 nodes, 522 edges to graph.json
+```
+
+只想分析其中一部分时，直接传那个 tsconfig（例如 Hono 的 `tsconfig.build.json` 只含 `src/`）。
 
 ## 在真实项目上的表现
 
 以 [Hono](https://github.com/honojs/hono)（`src/` 下 188 个非测试源文件）为例：
 
-- 约 1.2 秒生成 188 个节点、517 条边，两次运行输出逐字节一致。
+- 传 `tsconfig.build.json`：约 1.2 秒生成 188 个节点、517 条边，两次运行输出逐字节一致。
+- 直接传仓库目录：自动合并 5 个有文件的配置，得到 194 个节点、522 条边；其中 `src/` 部分与上面逐字节一致，多出的是 `runtime-tests/`、`perf-measures/` 下的文件和它们指向 `src/` 的边。
 - 项目内相对 import 解析失败 0 条；1039 个具名导入全部追到了真正的声明文件（穿透 barrel）。
 - 抽查与源码一致：`utils/jwt/jwt.ts → types.ts` 导入 14 个类 + 1 个类型、25 处 `new`；唯一的孤立节点 `utils/filepath.ts` 确实只被它自己的测试引用。
 
@@ -77,7 +96,7 @@ npm run analyze -- path/to/your-project/tsconfig.json -o graph.json
 
 ## 事实层：图是怎么算出来的
 
-**节点**：项目自身的每个 `.ts` / `.tsx` 文件；ID 是相对 tsconfig 所在目录的 POSIX 路径。`node_modules`、`.d.ts`、测试文件不算。
+**节点**：项目自身的每个 `.ts` / `.tsx` 文件；ID 是相对入口 tsconfig 所在目录的 POSIX 路径，并记录它归属的配置。`node_modules`、`.d.ts`、测试文件不算。
 
 **边**由三类信号决定：
 
@@ -101,12 +120,12 @@ w(a,b) = (α·I + β·ln(1 + C)) · (λ + (1−λ)·e^(−d/τ))
 
 ```jsonc
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "root": "/abs/path/to/project",
-  "tsconfig": "tsconfig.json",
+  "tsconfig": "tsconfig.json",             // 入口配置
   "params": { "alpha": 1, "beta": 1, "lambda": 0.3, "tau": 2, "typeImportFactor": 0.5 },
   "nodes": [
-    { "id": "src/models/user.ts", "dir": "src/models", "depth": 2, "loc": 6 }
+    { "id": "src/models/user.ts", "dir": "src/models", "depth": 2, "loc": 6, "tsconfig": "tsconfig.json" }  // 归属配置
   ],
   "edges": [
     {
@@ -124,13 +143,15 @@ w(a,b) = (α·I + β·ln(1 + C)) · (λ + (1−λ)·e^(−d/τ))
 - 保留双向的原始计数；`weight` 是合并后的无向值，供聚类使用，保留 4 位小数。
 - 节点和边都按 ID 排序，同样的输入两次输出**逐字节一致**。
 - `weight` 只由原始计数和 `params` 算出，调参不需要重新解析代码（`reweight()`）。
+- 节点上的 `tsconfig` 记录这个文件是按哪个配置分析的，方便追溯；配置列表可以从节点汇总出来。
 
 ### 已知局限
 
 - 通过接口调用时只能解析到接口定义所在文件，而不是实现。
 - 把函数当作参数传递（如 `arr.map(fn)`）不计为调用。
 - 类型位置的 `typeof import("./x")` 和非字面量的 `import(变量)` 不计入。
-- 不跟随 tsconfig 的 project references（monorepo）：一次只分析一个 tsconfig。
+- 只沿 `references` 发现配置：没被引用的嵌套 tsconfig（例如没有根配置的 monorepo）找不到，需要分别传入。
+- monorepo 里跨包的导入如果解析到未构建的 `dist/*.d.ts`，这条边会丢。
 - 只支持 `.ts` / `.tsx`。
 - 留给聚类阶段处理（在 Hono 上已观察到）：
   - 枢纽文件（Hono 的 `types.ts` 被 55 个文件依赖）会把很多文件粘在一起，计划按入度归一化。
@@ -140,9 +161,10 @@ w(a,b) = (α·I + β·ln(1 + C)) · (λ + (1−λ)·e^(−d/τ))
 
 ```
 src/
-  cli.ts        命令行：codemap analyze <tsconfig> [-o graph.json] [--include-tests]
+  cli.ts        命令行：codemap analyze <目录或 tsconfig> [-o graph.json] [--include-tests]
   build.ts      组装：节点、合并计数、无向边、排序、序列化
-  load.ts       加载项目、筛选源文件、文件 ID
+  discover.ts   沿 references 发现配置、决定每个文件的归属
+  load.ts       按配置加载项目、文件 ID
   resolve.ts    symbol / 模块路径 → 文件 ID（imports 与 calls 共用）
   imports.ts    信号 (a)：import 关系
   calls.ts      信号 (b)：调用关系
@@ -154,7 +176,8 @@ test/
                               动态 import、类方法、JSX、循环导入、paths 别名
   fixtures/mini.expected.json 手写的期望输出
   fixtures/mini.expected.md   期望值的逐条推导
-  fixtures/solution/          solution 风格 tsconfig，测试报错提示
+  fixtures/multi/             Vite 形状的多配置项目（app / node / spec），测归属与跨配置的边
+  fixtures/solution/          references 指向项目外，测空文件集的报错
   *.test.ts                   各模块单测 + 整图逐字节快照测试
 ```
 

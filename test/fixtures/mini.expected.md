@@ -16,6 +16,8 @@ Hand-derived counts behind `mini.expected.json`. `root` is the placeholder `<roo
 
 **LOC**: non-blank lines.
 
+**tsconfig** (node field): the config that owns the file. mini has a single config, so every node is `tsconfig.json`.
+
 ## Nodes
 
 10 files. Excluded: `src/jsx.d.ts` (`.d.ts`), `src/utils/format.test.ts` (test).

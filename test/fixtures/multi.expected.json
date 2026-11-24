@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "root": "<root>",
+  "tsconfig": "tsconfig.json",
+  "params": {
+    "alpha": 1,
+    "beta": 1,
+    "lambda": 0.3,
+    "tau": 2,
+    "typeImportFactor": 0.5
+  },
+  "nodes": [
+    {
+      "id": "scripts/build.ts",
+      "dir": "scripts",
+      "depth": 1,
+      "loc": 2,
+      "tsconfig": "tsconfig.node.json"
+    },
+    {
+      "id": "src/lib/greet.ts",
+      "dir": "src/lib",
+      "depth": 2,
+      "loc": 3,
+      "tsconfig": "tsconfig.app.json"
+    },
+    {
+      "id": "src/main.ts",
+      "dir": "src",
+      "depth": 1,
+      "loc": 2,
+      "tsconfig": "tsconfig.app.json"
+    },
+    {
+      "id": "vite.config.ts",
+      "dir": "",
+      "depth": 0,
+      "loc": 3,
+      "tsconfig": "tsconfig.node.json"
+    }
+  ],
+  "edges": [
+    {
+      "source": "scripts/build.ts",
+      "target": "src/lib/greet.ts",
+      "forward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 1
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 3,
+      "weight": 0.7724
+    },
+    {
+      "source": "src/lib/greet.ts",
+      "target": "src/main.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 1
+      },
+      "dirDistance": 1,
+      "weight": 1.2268
+    }
+  ]
+}

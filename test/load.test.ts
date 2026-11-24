@@ -37,10 +37,51 @@ describe("loadProject", () => {
   });
 });
 
+describe("loadProject following project references", () => {
+  const MULTI = "test/fixtures/multi";
+  const owners = (opts = {}) => Object.fromEntries(loadProject(MULTI, opts).tsconfigOf);
+
+  it("merges all configs; each file is owned by the first config that includes it", () => {
+    // src/* is in both app and spec; app comes first. The entry tsconfig.json owns nothing.
+    expect(owners()).toEqual({
+      "scripts/build.ts": "tsconfig.node.json",
+      "src/lib/greet.ts": "tsconfig.app.json",
+      "src/main.ts": "tsconfig.app.json",
+      "vite.config.ts": "tsconfig.node.json",
+    });
+  });
+
+  it("assigns test files to the config that includes them when includeTests is set", () => {
+    expect(owners({ includeTests: true })["src/lib/greet.test.ts"]).toBe("tsconfig.spec.json");
+  });
+
+  it("lists every visited config in reference order, including unused ones", () => {
+    const { root, units } = loadProject(MULTI);
+    expect(units.map((u) => [u.tsconfig.slice(root.length + 1), u.files.length, u.total])).toEqual([
+      ["tsconfig.json", 0, 0],
+      ["tsconfig.app.json", 2, 2],
+      ["tsconfig.node.json", 2, 2],
+      ["tsconfig.spec.json", 0, 2],
+    ]);
+  });
+
+  it("accepts a directory or its tsconfig.json interchangeably", () => {
+    const fromDir = loadProject(MULTI);
+    const fromFile = loadProject(`${MULTI}/tsconfig.json`);
+    expect(fromDir.entry).toBe(fromFile.entry);
+    expect(Object.fromEntries(fromDir.tsconfigOf)).toEqual(Object.fromEntries(fromFile.tsconfigOf));
+  });
+});
+
 describe("loadProject on an empty file set", () => {
-  it("rejects a solution-style tsconfig and lists its references", () => {
-    expect(() => loadProject("test/fixtures/solution/tsconfig.json")).toThrow(
-      /solution-style[\s\S]*test\/fixtures\/mini\/tsconfig\.json/,
+  it("rejects configs whose files all lie outside root and lists what was searched", () => {
+    // solution/ references ../mini: followed, but mini's files are outside solution/.
+    expect(() => loadProject("test/fixtures/solution")).toThrow(
+      /No TypeScript source files[\s\S]*solution\/tsconfig\.json[\s\S]*mini\/tsconfig\.json/,
     );
+  });
+
+  it("reports a missing tsconfig", () => {
+    expect(() => loadProject("test/fixtures/does-not-exist")).toThrow(/tsconfig not found/);
   });
 });
