@@ -1,0 +1,41 @@
+nodes 188, edges 517
+weight min 0.1974 p25 0.3864 p50 0.944 p75 1.6931 p95 4.118 max 17.7581
+type-only edges 186; edges with calls 220
+
+== top 15 edges by weight
+17.7581  d0  src/utils/jwt/jwt.ts  [i14 t1 c25]  ⇄  [i0 t0 c0]  src/utils/jwt/types.ts
+15.6094  d0  src/helper/css/common.ts  [i0 t0 c0]  ⇄  [i11 t6 c4]  src/helper/css/index.ts
+14.4914  d1  src/jsx/hooks/index.ts  [i0 t0 c0]  ⇄  [i20 t0 c0]  src/jsx/index.ts
+12.3979  d0  src/jsx/base.ts  [i5 t1 c6]  ⇄  [i4 t1 c4]  src/jsx/context.ts
+11.1503  d2  src/jsx/dom/index.ts  [i20 t0 c0]  ⇄  [i0 t0 c0]  src/jsx/hooks/index.ts
+8.8863  d0  src/hono-base.ts  [i0 t14 c3]  ⇄  [i0 t1 c0]  src/types.ts
+8.3026  d0  src/client/client.ts  [i6 t0 c9]  ⇄  [i0 t0 c0]  src/client/utils.ts
+8.3026  d0  src/jsx/base.ts  [i0 t0 c0]  ⇄  [i5 t2 c9]  src/jsx/components.ts
+7.1972  d0  src/helper/ssg/ssg.ts  [i5 t0 c8]  ⇄  [i0 t0 c0]  src/helper/ssg/utils.ts
+7.0794  d0  src/jsx/base.ts  [i0 t0 c0]  ⇄  [i4 t2 c7]  src/jsx/streaming.ts
+7.0000  d0  src/middleware/language/index.ts  [i5 t4 c0]  ⇄  [i0 t0 c0]  src/middleware/language/language.ts
+6.5000  d0  src/jsx/base.ts  [i0 t0 c0]  ⇄  [i6 t1 c0]  src/jsx/index.ts
+6.0000  d0  src/index.ts  [i0 t12 c0]  ⇄  [i0 t0 c0]  src/types.ts
+5.7918  d0  src/jsx/base.ts  [i4 t0 c5]  ⇄  [i0 t0 c0]  src/jsx/utils.ts
+5.7669  d4  src/helper/css/common.ts  [i0 t0 c0]  ⇄  [i11 t4 c4]  src/jsx/dom/css.ts
+
+== isolated nodes
+src/utils/filepath.ts (loc 47)
+
+== top 12 hubs by in-degree (distinct dependents)
+ 55 dependents  Σw   54.5  src/types.ts
+ 45 dependents  Σw   38.1  src/context.ts
+ 23 dependents  Σw   15.8  src/request.ts
+ 22 dependents  Σw   64.3  src/jsx/base.ts
+ 17 dependents  Σw    6.3  src/hono.ts
+ 16 dependents  Σw   21.9  src/router.ts
+ 15 dependents  Σw   19.3  src/hono-base.ts
+ 13 dependents  Σw   27.8  src/utils/html.ts
+ 13 dependents  Σw   15.0  src/jsx/constants.ts
+ 12 dependents  Σw   13.4  src/http-exception.ts
+ 12 dependents  Σw   34.9  src/jsx/context.ts
+ 11 dependents  Σw    4.2  src/helper/conninfo/types.ts
+
+== unresolved project-internal imports
+relative module specifiers unresolved: 0
+named specifiers from resolved modules unresolved: 0 / 1039

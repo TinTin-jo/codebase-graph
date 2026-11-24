@@ -73,6 +73,8 @@ npm run analyze -- path/to/your-project/tsconfig.json -o graph.json
 - 项目内相对 import 解析失败 0 条；1039 个具名导入全部追到了真正的声明文件（穿透 barrel）。
 - 抽查与源码一致：`utils/jwt/jwt.ts → types.ts` 导入 14 个类 + 1 个类型、25 处 `new`；唯一的孤立节点 `utils/filepath.ts` 确实只被它自己的测试引用。
 
+完整报告（权重最高的边、枢纽文件、抽查明细、生成的 graph.json）见 [docs/validation/hono.md](docs/validation/hono.md)。
+
 ## 事实层：图是怎么算出来的
 
 **节点**：项目自身的每个 `.ts` / `.tsx` 文件；ID 是相对 tsconfig 所在目录的 POSIX 路径。`node_modules`、`.d.ts`、测试文件不算。

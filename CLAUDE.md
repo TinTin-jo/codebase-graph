@@ -35,7 +35,8 @@
 
 **事实层已完成。下一阶段：分层聚类（尚未出方案）。**
 
-### Hono 验证结果（commit `552ea02`，`tsconfig.build.json`）
+### Hono 验证结果（Hono commit `552ea02`，`tsconfig.build.json`）
+完整报告与产出：`docs/validation/hono.md`、`hono.graph.json`、`hono.inspect.txt`；检查脚本 `scripts/inspect.ts`（`npx tsx scripts/inspect.ts <tsconfig> <graph.json>`）
 - 188 节点 / 517 边；约 1.2 s、峰值内存 387 MB；两次输出逐字节一致
 - 相对 import 未解析 0 条；具名导入 1039 个全部解析到声明文件
 - 人工抽查一致：`utils/jwt/jwt.ts → types.ts` = i14 t1 c25；`client/client.ts → utils.ts` = i6 c9；`utils/filepath.ts` 孤立属实（仅被自己的测试引用）
