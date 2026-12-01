@@ -22,6 +22,13 @@ export const DEFAULT_CLUSTER_PARAMS: ClusterParams = {
   minSize: 2,
 };
 
+/** Edge as clustering sees it; a fact-layer GraphEdge is assignable to it. */
+export interface WeightedEdge {
+  source: string;
+  target: string;
+  weight: number;
+}
+
 /** A group of files that belong together functionally (the parent node of its members). */
 export interface ClusterNode {
   kind: "cluster";

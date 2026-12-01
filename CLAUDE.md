@@ -51,9 +51,9 @@
 
 | # | 步骤 | 完成标准 | 状态 |
 |---|---|---|---|
-| 1 | 骨架：`types.ts`、`input.ts`、CLI 占位、依赖、模块边界测试 | 非法输入报清楚的错；边界测试、typecheck 通过 | ✅（待用户提交） |
-| 2 | 端到端 fixture（轻量）：11 文件的手写输入图 + 期望输出 + 简短推导 `.md` + 独立核对脚本 `check.mjs` | 用户审阅通过 | 实施中 |
-| 3 | `weight.ts`、`partition.ts`、`select.ts` + 单测（给定划分绕过 Louvain，精确断言自身逻辑） | 见下"测试分工" | |
+| 1 | 骨架：`types.ts`、`input.ts`、CLI 占位、依赖、模块边界测试 | 非法输入报清楚的错；边界测试、typecheck 通过 | ✅（69e40bd） |
+| 2 | 端到端 fixture（轻量）：11 文件的手写输入图 + 期望输出 + 简短推导 `.md` + 独立核对脚本 `check.mjs` | 用户审阅通过 | ✅（69e40bd） |
+| 3 | `weight.ts`、`partition.ts`、`select.ts` + 单测（给定划分绕过 Louvain，精确断言自身逻辑） | 见下"测试分工" | ✅（待用户提交） |
 | 4 | `index.ts` 组装、序列化 | fixture 逐字节一致；Hono 两次输出一致 | |
 | 5 | Hono 验证：`docs/validation/hono-clusters.md` | 用户判断分组合理性，决定下一步调什么 | |
 
@@ -87,11 +87,11 @@
 ### 模块结构与边界
 ```
 src/cluster/
-  types.ts      # ClusteredGraph、ClusterNode、ClusteredFileNode、ClusterParams、DEFAULT_CLUSTER_PARAMS、compareIds（自带一份）
+  types.ts      # ClusteredGraph、ClusterNode、ClusteredFileNode、ClusterParams、DEFAULT_CLUSTER_PARAMS、WeightedEdge、compareIds（自带一份）
   input.ts      # readGraph(json: unknown): Graph（校验 schema v2）、loadGraphFile(file)
-  weight.ts     # normalizeHubs
-  partition.ts  # runLouvain（封装 graphology）
-  select.ts     # selectClusters（best effort 筛选）
+  weight.ts     # normalizeHubs(edges): WeightedEdge[]
+  partition.ts  # runLouvain(nodeIds, edges, {resolution, seed}): string[][]（封装 graphology；内部排序，返回规范化分组）
+  select.ts     # shares(groups, edges)、selectClusters(groups, edges, {minShare, minSize}): string[][]（已按编号顺序）
   index.ts      # clusterGraph(graph, params?)、serializeClustered
 ```
 - `src/cluster/**` 只能 import：目录内文件、`../types.ts`（仅 `import type`）、`graphology*`、`node:*`；事实层文件不 import `cluster/`（`cli.ts` 除外）。由 `test/cluster/boundary.test.ts` 扫描 import 强制执行
