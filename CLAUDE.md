@@ -13,7 +13,7 @@
 
 ## 整体架构与计划
 1. **事实层**：ts-morph 解析 → 文件级加权图 → `graph.json`（核心已完成，见下）
-2. 分层聚类：Louvain（graphology-communities-louvain），递归 2–3 层，每层 5–9 个节点
+2. **聚类**（进行中，见"第二阶段"）：把功能上联系紧密、或同属一个功能整体的文件抽象为团体（cluster）；只做一层，best effort。（原计划的递归 2–3 层、每层 5–9 个节点已放弃，看 v1 结果再议）
 3. LLM 标注：自底向上为聚类命名/总结/解释边；只能引用已有 ID，输出需校验；按内容哈希缓存
 4. 查看器：React + React Flow + ELK.js（嵌套节点布局），架构地图逐层展开、详情面板、流程视图、Diff 视图
 5. 输出格式原则：facts（算法、确定性）与 annotations（LLM）分开存放
@@ -32,9 +32,78 @@
 | 6 | `calls.ts` | ✅ |
 | 7 | `build.ts` 组装、确定性输出、`reweight`、整图快照测试 | ✅ |
 | 8 | Hono 真实验证 + 修复 solution tsconfig 静默空图 | ✅ |
-| 9 | 自动探测 tsconfig：沿 references 合并分析、节点记录归属配置、schema v2（issue #1） | ✅（待用户提交） |
+| 9 | 自动探测 tsconfig：沿 references 合并分析、节点记录归属配置、schema v2（issue #1） | ✅（PR #1 已合并） |
 
-**事实层已完成。下一阶段：分层聚类（尚未出方案）。**
+**事实层已完成。**
+
+## 第二阶段：聚类（实施中，issue #3，分支 `3-clustering`）
+
+**目标**：把功能上联系紧密、或同属一个功能整体的文件抽象为一个团体（cluster），作为查看器架构地图的第一层、LLM 命名的对象。
+
+**范围（已定）**：
+- **只做一层**：团体下直接是文件，不递归、不嵌套
+- **best effort**：不要求所有文件都进团体；归不进的文件 `parent` 为 `null`
+- **与事实层逻辑分离**：代码在 `src/cluster/`，只依赖 graph.json 的格式定义；两阶段唯一的接口是 JSON 文件；独立 CLI 子命令，不改变 `codemap analyze` 的行为与输出
+- **输入**：事实层的 `graph.json`（schema v2）；**输出**：新的图 JSON，事实原样保留，增加团体（parent）节点，文件节点记录 `parent`
+- 同样输入两次输出逐字节一致
+
+### 进度
+
+| # | 步骤 | 完成标准 | 状态 |
+|---|---|---|---|
+| 1 | 骨架：`types.ts`、`input.ts`、CLI 占位、依赖、模块边界测试 | 非法输入报清楚的错；边界测试、typecheck 通过 | ✅（待用户提交） |
+| 2 | 端到端 fixture（轻量）：11 文件的手写输入图 + 期望输出 + 简短推导 `.md` + 独立核对脚本 `check.mjs` | 用户审阅通过 | 实施中 |
+| 3 | `weight.ts`、`partition.ts`、`select.ts` + 单测（给定划分绕过 Louvain，精确断言自身逻辑） | 见下"测试分工" | |
+| 4 | `index.ts` 组装、序列化 | fixture 逐字节一致；Hono 两次输出一致 | |
+| 5 | Hono 验证：`docs/validation/hono-clusters.md` | 用户判断分组合理性，决定下一步调什么 | |
+
+### 算法
+1. **枢纽权重变换**（默认开，`hubNormalization`）：`w'(a,b) = w(a,b) / √(deg(a)·deg(b))`，deg = 邻居数；关闭时 `w' = w`。事实层的 `weight` 不改
+2. **Louvain**：全部文件节点（含孤立）按 `compareIds` 插入，边按 (source, target) 插入；`resolution` γ = 1；`rng` = mulberry32(`seed` = 42)
+3. **best effort 筛选**（一次性，不迭代）：
+   - `share(v)` = v 连到同一 Louvain 组的 w' 之和 ÷ v 全部连边的 w' 之和（孤立文件为 0），按 Louvain 原始分组计算
+   - `share(v) < minShare`(0.5) 的文件剔除（= 0.5 保留）
+   - 剔除后成员 < `minSize`(2) 的组解散
+4. **团体 ID**：`c1`、`c2`……，按成员数降序，平局按最小成员 ID（`compareIds`）
+- 不设团体大小上限（Hono 会有约 47 文件的核心团体，验证后再议）
+- 留待 Hono 验证后再定：index 汇总再导出权重偏高、导入数是否取 log
+
+### 输出格式
+```jsonc
+{
+  "schemaVersion": 2, "root": "...", "tsconfig": "...", "params": { ... },   // 事实层原样保留
+  "clusterSchemaVersion": 1,
+  "clusterParams": { "seed": 42, "resolution": 1, "hubNormalization": true, "minShare": 0.5, "minSize": 2 },
+  "nodes": [
+    { "kind": "cluster", "id": "c1", "size": 47, "loc": 5210 },                       // 团体在前，按编号
+    { "kind": "file", "id": "src/hono.ts", "dir": "src", "depth": 1, "loc": 30, "tsconfig": "tsconfig.build.json", "parent": "c1" }
+  ],                                                                                   // 文件在后，按 compareIds；未归入为 null
+  "edges": [ ...原样 ]
+}
+```
+- `size` = 成员数，`loc` = 成员 loc 之和
+- 团体之间的聚合边不写进输出（可由 `edges` + `parent` 推出），留给查看器 / LLM 阶段
+
+### 模块结构与边界
+```
+src/cluster/
+  types.ts      # ClusteredGraph、ClusterNode、ClusteredFileNode、ClusterParams、DEFAULT_CLUSTER_PARAMS、compareIds（自带一份）
+  input.ts      # readGraph(json: unknown): Graph（校验 schema v2）、loadGraphFile(file)
+  weight.ts     # normalizeHubs
+  partition.ts  # runLouvain（封装 graphology）
+  select.ts     # selectClusters（best effort 筛选）
+  index.ts      # clusterGraph(graph, params?)、serializeClustered
+```
+- `src/cluster/**` 只能 import：目录内文件、`../types.ts`（仅 `import type`）、`graphology*`、`node:*`；事实层文件不 import `cluster/`（`cli.ts` 除外）。由 `test/cluster/boundary.test.ts` 扫描 import 强制执行
+- CLI：`codemap cluster <graph.json> [-o clusters.json] [--seed 42] [--resolution 1] [--no-hub-normalization]`
+- 测试放 `test/cluster/*.test.ts`，fixture 放 `test/fixtures/cluster/`
+
+### 测试分工（轻量）
+- 聚类效果主要取决于图与权重、γ、筛选规则；Louvain 本身的正确性归库负责，不手算其划分
+- **单测（第 3 步）**精确断言自身逻辑：`normalizeHubs` 手算值；`selectClusters` 给定划分 → 占比 = 0.5 保留、< 0.5 剔除、剔除后解散、孤立文件、编号平局；`runLouvain` 同种子同结果、明显两团的图分对
+- **端到端 fixture `basic`（第 2 步）**：结构一眼可辨（auth 4 / db 3 / log 2 + 枢纽 `src/types.ts` + 孤立 `src/util/slug.ts`），只验证流水线串通、输出格式、逐字节确定；`check.mjs` 不 import 项目代码，独立算 w'、占比、候选划分的模块度并校验期望（`node test/fixtures/cluster/check.mjs`）
+
+> 历史：分支 `feat/hierarchical-clustering`（`5f005af`、`a1aeafa`）按旧的"多层递归、全部文件归入"设计做过骨架与 fixture，已弃用；schema 校验与模块边界测试从那里复用。
 
 ### Hono 验证结果（Hono commit `552ea02`，`tsconfig.build.json`）
 完整报告与产出：`docs/validation/hono.md`、`hono.graph.json`、`hono.inspect.txt`；检查脚本 `scripts/inspect.ts`（`npx tsx scripts/inspect.ts <tsconfig> <graph.json>`）
@@ -121,11 +190,12 @@ P(d)   = λ + (1−λ)·e^(−d/τ)
 
 ## 技术栈与结构
 - Node ≥ 20，ESM（`"type": "module"`），源码 import 写 `.ts` 扩展名（`allowImportingTsExtensions`），用 tsx 运行、不编译
-- 依赖：`ts-morph`、`commander`；开发：`typescript`、`tsx`、`vitest`、`@types/node`
+- 依赖：`ts-morph`、`commander`、`graphology`、`graphology-communities-louvain`；开发：`typescript`、`tsx`、`vitest`、`@types/node`、`graphology-types`
 - 注意：`typescript` 装的是 7.x（原生编译器），只用于给本项目做 typecheck；ts-morph 分析目标项目用的是它自带的 TS 6.0
 ```
 src/
   cli.ts        # codemap analyze <path> [-o graph.json] [--include-tests]；探测表打到 stderr
+                #   codemap cluster <graph.json> ...（第二阶段，见上）
   build.ts      # buildGraph（= loadProject + assembleGraph）、serializeGraph
   discover.ts   # resolveEntry、discoverConfigs（跟随 references、归属、按路径筛选）
   load.ts       # loadProject（每个拥有文件的配置建一个 Project）、fileId、compareIds
@@ -135,6 +205,7 @@ src/
   distance.ts   # (c)
   weight.ts     # edgeWeight、reweight、roundWeight
   types.ts      # graph.json 类型、DEFAULT_PARAMS、PairCounts
+  cluster/      # 第二阶段，只依赖 graph.json 格式（见"模块结构与边界"）
 test/
   fixtures/mini/               # 10 个分析文件 + jsx.d.ts + format.test.ts（应被排除）
   fixtures/mini.expected.json  # 手写期望；root 用占位符 "<root>"
@@ -144,7 +215,8 @@ test/
   fixtures/solution/           # references 指向 root 外（→ ../mini），测空文件集报错
   helpers.ts                   # 从期望图推出有向计数、flatten
   *.test.ts                    # load/distance/weight/imports/calls 单测 + graph 逐字节快照
-vitest.config.ts               # 只跑 test/*.test.ts（fixture 里的 test 文件是分析输入）
+  cluster/*.test.ts            # 第二阶段：input 校验、模块边界……
+vitest.config.ts               # 只跑 test/*.test.ts 与 test/cluster/*.test.ts（fixture 里的 test 文件是分析输入）
 ```
 - 脚本：`npm run analyze -- <tsconfig 或目录>`、`npm test`、`npm run typecheck`
 

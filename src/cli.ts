@@ -1,8 +1,10 @@
 #!/usr/bin/env -S npx tsx
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { Command } from "commander";
+import { Command, InvalidArgumentError } from "commander";
 import { assembleGraph, serializeGraph } from "./build.ts";
+import { loadGraphFile } from "./cluster/input.ts";
+import { DEFAULT_CLUSTER_PARAMS } from "./cluster/types.ts";
 import { loadProject, type LoadedProject } from "./load.ts";
 
 const program = new Command();
@@ -21,6 +23,31 @@ program
     writeFileSync(opts.output, serializeGraph(graph));
     console.log(`Wrote ${graph.nodes.length} nodes, ${graph.edges.length} edges to ${opts.output}`);
   });
+
+program
+  .command("cluster")
+  .argument("<graph>", "graph.json produced by `codemap analyze`")
+  .option("-o, --output <file>", "output path", "clusters.json")
+  .option("--seed <n>", "random seed for Louvain", parseInteger, DEFAULT_CLUSTER_PARAMS.seed)
+  .option("--resolution <r>", "Louvain resolution (higher → more, smaller clusters)", parsePositive, DEFAULT_CLUSTER_PARAMS.resolution)
+  .option("--no-hub-normalization", "use fact-layer weights as is (no √degree damping of hub files)")
+  .action((file: string, _opts: { output: string; seed: number; resolution: number; hubNormalization: boolean }) => {
+    const graph = loadGraphFile(file);
+    console.error(`Read ${graph.nodes.length} nodes, ${graph.edges.length} edges from ${file}`);
+    throw new Error("clustering is not implemented yet");
+  });
+
+function parseInteger(value: string): number {
+  const n = Number(value);
+  if (!Number.isSafeInteger(n)) throw new InvalidArgumentError("expected an integer");
+  return n;
+}
+
+function parsePositive(value: string): number {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) throw new InvalidArgumentError("expected a positive number");
+  return n;
+}
 
 /** Discovery table on stderr: which configs were found and how many files each owns. */
 function printDiscovery({ root, units }: LoadedProject): void {

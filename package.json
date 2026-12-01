@@ -19,10 +19,13 @@
   "license": "ISC",
   "dependencies": {
     "commander": "^14.0.3",
+    "graphology": "^0.26.0",
+    "graphology-communities-louvain": "^2.0.2",
     "ts-morph": "^28.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.5",
+    "graphology-types": "^0.24.8",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^4.1.11"
