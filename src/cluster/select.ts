@@ -38,8 +38,10 @@ export function shares(groups: Groups, edges: readonly WeightedEdge[]): Map<stri
 }
 
 /**
- * Best-effort, one-pass selection on a partition: drop files with share < minShare (computed on the
- * original groups), then dissolve groups left with fewer than minSize members.
+ * Best-effort selection on a partition, iterated to a fixed point: recompute every share against the
+ * current members, drop all files with share < minShare at once, repeat until nothing is dropped;
+ * then dissolve groups with fewer than minSize members. Every kept file thus has share ≥ minShare
+ * against its final cluster (dissolving a group does not change any other group's shares).
  * Returns kept clusters with members sorted by `compareIds`, ordered by size descending, ties by
  * smallest member id; the i-th cluster becomes `c{i+1}`.
  */
@@ -48,9 +50,19 @@ export function selectClusters(
   edges: readonly WeightedEdge[],
   { minShare, minSize }: Pick<ClusterParams, "minShare" | "minSize">,
 ): string[][] {
-  const share = shares(groups, edges);
-  return groups
-    .map((members) => members.filter((id) => share.get(id)! >= minShare).sort(compareIds))
+  let current = groups.map((members) => [...members]);
+  const dropped: string[] = [];
+  for (;;) {
+    // Dropped files sit in singleton groups so that every edge end still belongs to a group.
+    const share = shares([...current, ...dropped.map((id) => [id])], edges);
+    const next = current.map((members) => members.filter((id) => share.get(id)! >= minShare));
+    const removed = current.flatMap((members) => members.filter((id) => share.get(id)! < minShare));
+    if (removed.length === 0) break;
+    dropped.push(...removed);
+    current = next;
+  }
+  return current
     .filter((members) => members.length >= minSize && members.length > 0)
+    .map((members) => members.sort(compareIds))
     .sort((a, b) => b.length - a.length || compareIds(a[0]!, b[0]!));
 }

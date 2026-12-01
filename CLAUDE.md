@@ -54,16 +54,18 @@
 | 1 | 骨架：`types.ts`、`input.ts`、CLI 占位、依赖、模块边界测试 | 非法输入报清楚的错；边界测试、typecheck 通过 | ✅（69e40bd） |
 | 2 | 端到端 fixture（轻量）：11 文件的手写输入图 + 期望输出 + 简短推导 `.md` + 独立核对脚本 `check.mjs` | 用户审阅通过 | ✅（69e40bd） |
 | 3 | `weight.ts`、`partition.ts`、`select.ts` + 单测（给定划分绕过 Louvain，精确断言自身逻辑） | 见下"测试分工" | ✅（待用户提交） |
-| 4 | `index.ts` 组装、序列化 | fixture 逐字节一致；Hono 两次输出一致 | |
+| 4 | `index.ts` 组装、序列化、CLI 接通；筛选改为迭代 | fixture 逐字节一致；Hono 不变式 + 两次输出一致 | ✅（待用户提交） |
 | 5 | Hono 验证：`docs/validation/hono-clusters.md` | 用户判断分组合理性，决定下一步调什么 | |
 
 ### 算法
 1. **枢纽权重变换**（默认开，`hubNormalization`）：`w'(a,b) = w(a,b) / √(deg(a)·deg(b))`，deg = 邻居数；关闭时 `w' = w`。事实层的 `weight` 不改
 2. **Louvain**：全部文件节点（含孤立）按 `compareIds` 插入，边按 (source, target) 插入；`resolution` γ = 1；`rng` = mulberry32(`seed` = 42)
-3. **best effort 筛选**（一次性，不迭代）：
-   - `share(v)` = v 连到同一 Louvain 组的 w' 之和 ÷ v 全部连边的 w' 之和（孤立文件为 0），按 Louvain 原始分组计算
-   - `share(v) < minShare`(0.5) 的文件剔除（= 0.5 保留）
-   - 剔除后成员 < `minSize`(2) 的组解散
+3. **best effort 筛选**（迭代到不动点）：
+   - `share(v)` = v 连到同组当前成员的 w' 之和 ÷ v 全部连边的 w' 之和（孤立文件为 0）
+   - 每轮按当前成员重算 share，`share(v) < minShare`(0.5) 的文件同时剔除（= 0.5 保留），重复到无人被剔除
+   - 然后成员 < `minSize`(2) 的组解散（不影响其他组的 share）
+   - 保证：输出中每个团体成员对**最终团体**的 share ≥ minShare
+   - 为何迭代（第 4 步发现）：一次性筛选会留下"孤儿"——如 `middleware/trailing-slash/index.ts` 只连 `context.ts`，原始分组中 share = 1，`context.ts` 被剔除后它对剩余成员 share 仅 0.23 却仍挂在团体下
 4. **团体 ID**：`c1`、`c2`……，按成员数降序，平局按最小成员 ID（`compareIds`）
 - 不设团体大小上限（Hono 会有约 47 文件的核心团体，验证后再议）
 - 留待 Hono 验证后再定：index 汇总再导出权重偏高、导入数是否取 log
@@ -92,7 +94,7 @@ src/cluster/
   weight.ts     # normalizeHubs(edges): WeightedEdge[]
   partition.ts  # runLouvain(nodeIds, edges, {resolution, seed}): string[][]（封装 graphology；内部排序，返回规范化分组）
   select.ts     # shares(groups, edges)、selectClusters(groups, edges, {minShare, minSize}): string[][]（已按编号顺序）
-  index.ts      # clusterGraph(graph, params?)、serializeClustered
+  index.ts      # clusterGraph(graph, overrides?): ClusteredGraph（合并并校验参数 → 权重 → Louvain → 筛选 → 固定字段顺序组装）、serializeClustered
 ```
 - `src/cluster/**` 只能 import：目录内文件、`../types.ts`（仅 `import type`）、`graphology*`、`node:*`；事实层文件不 import `cluster/`（`cli.ts` 除外）。由 `test/cluster/boundary.test.ts` 扫描 import 强制执行
 - CLI：`codemap cluster <graph.json> [-o clusters.json] [--seed 42] [--resolution 1] [--no-hub-normalization]`
@@ -100,8 +102,9 @@ src/cluster/
 
 ### 测试分工（轻量）
 - 聚类效果主要取决于图与权重、γ、筛选规则；Louvain 本身的正确性归库负责，不手算其划分
-- **单测（第 3 步）**精确断言自身逻辑：`normalizeHubs` 手算值；`selectClusters` 给定划分 → 占比 = 0.5 保留、< 0.5 剔除、剔除后解散、孤立文件、编号平局；`runLouvain` 同种子同结果、明显两团的图分对
+- **单测（第 3 步）**精确断言自身逻辑：`normalizeHubs` 手算值；`selectClusters` 给定划分 → 占比 = 0.5 保留、< 0.5 剔除、迭代连锁剔除与稳定核心、minSize 解散、孤立文件、编号平局；`runLouvain` 同种子同结果、明显两团的图分对
 - **端到端 fixture `basic`（第 2 步）**：结构一眼可辨（auth 4 / db 3 / log 2 + 枢纽 `src/types.ts` + 孤立 `src/util/slug.ts`），只验证流水线串通、输出格式、逐字节确定；`check.mjs` 不 import 项目代码，独立算 w'、占比、候选划分的模块度并校验期望（`node test/fixtures/cluster/check.mjs`）
+- **端到端（第 4 步，`test/cluster/cluster.test.ts`）**：basic 逐字节一致；basic 与 Hono 事实保留、输入不被修改；Hono 两次输出一致；不变式（编号连续、size 不升、size/loc 与成员一致、每个成员对最终团体 share ≥ minShare）在默认与 `hubNormalization:false` / `resolution:2` / `seed:7` 下都成立；非法参数报错
 
 > 历史：分支 `feat/hierarchical-clustering`（`5f005af`、`a1aeafa`）按旧的"多层递归、全部文件归入"设计做过骨架与 fixture，已弃用；schema 校验与模块边界测试从那里复用。
 

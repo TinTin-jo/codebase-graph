@@ -75,6 +75,16 @@ share(v) = v 连到同组的 w' 之和 ÷ v 全部 w' 之和，按 "types ∈ db
 
 types 在其他位置的 share：单独 0、∈ auth 0.4093、∈ log 0.1181，全部 < 0.5，剔除结论不变。
 
+迭代：第 1 轮剔除 types、util/slug；第 2 轮按剩下的成员重算，无人 < 0.5，停止。对最终团体的 share：
+
+| 文件 | 最终 share |
+|---|---|
+| auth/login、password、session、token | 0.9451、1、0.8306、1（不变，types 本就不在 auth 组） |
+| db/client | 0.9203（原 1.0：连 types 的 0.1871 变成组外） |
+| db/query | 0.9393（同上） |
+| db/schema | 1.0000 |
+| log/format、log/logger | 1、0.8423 |
+
 剔除后各组人数：auth 4、db 3、log 2，全部 ≥ minSize 2，无解散。
 
 ## 4. 期望输出

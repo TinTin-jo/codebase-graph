@@ -8,7 +8,7 @@
 //   1. edge weight and dirDistance agree with the fact-layer formula (the input is self-consistent)
 //   2. hub-normalized weights w' = w / √(deg(a)·deg(b))
 //   3. modularity (γ = 1, on w') of the candidate partitions → which one Louvain should settle on
-//   4. share(v) under that partition, minShare / minSize filtering, cluster ids → expected output
+//   4. share(v) under that partition, iterated minShare filtering, minSize, cluster ids → expected output
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -103,22 +103,37 @@ for (const c of candidates) console.log(`  ${c.name.padEnd(24)} Q=${f4(c.q)}${c 
 check(best.name.startsWith("types "), `expected a "types …" candidate to win, got ${best.name}`);
 
 // 4. share(v) and best-effort selection — for every "types …" variant, which must all agree.
-function select(groups) {
+//    Iterated: recompute shares on the current members, drop all below minShare, repeat; then minSize.
+function sharesOf(groups) {
   const groupOf = new Map();
   groups.forEach((g, i) => g.forEach((id) => groupOf.set(id, i)));
-  const share = new Map(
+  return new Map(
     ids.map((id) => {
       const s = strength(id);
       const inside = neighbors.get(id).filter((n) => groupOf.get(n) === groupOf.get(id)).reduce((t, n) => t + wOf(id, n), 0);
       return [id, s === 0 ? 0 : inside / s];
     }),
   );
-  const kept = groups
-    .map((g) => g.filter((id) => share.get(id) >= CLUSTER_PARAMS.minShare))
+}
+
+function select(groups) {
+  const share = sharesOf(groups);
+  let current = groups.map((g) => [...g]);
+  const rounds = [];
+  for (;;) {
+    const singles = ids.filter((id) => !current.some((g) => g.includes(id))).map((id) => [id]);
+    const s = sharesOf([...current, ...singles]);
+    const removed = current.flat().filter((id) => s.get(id) < CLUSTER_PARAMS.minShare);
+    if (removed.length === 0) break;
+    rounds.push(removed);
+    current = current.map((g) => g.filter((id) => s.get(id) >= CLUSTER_PARAMS.minShare));
+  }
+  const kept = current
     .filter((g) => g.length >= CLUSTER_PARAMS.minSize)
     .map((g) => [...g].sort(cmp))
     .sort((a, b) => b.length - a.length || cmp(a[0], b[0]));
-  return { share, kept };
+  const finalShare = sharesOf([...kept, ...ids.filter((id) => !kept.flat().includes(id)).map((id) => [id])]);
+  return { share, rounds, kept, finalShare };
 }
 
 const variants = candidates.filter((c) => c.name.startsWith("types ")).map((c) => ({ ...c, ...select(c.groups) }));
@@ -129,6 +144,10 @@ for (const id of ids) {
   const s = picked.share.get(id);
   console.log(`  ${short(id).padEnd(14)} ${f4(s)}  ${s >= CLUSTER_PARAMS.minShare ? "keep" : "drop"}`);
 }
+console.log(`\ndropped per round: ${picked.rounds.map((r) => r.map(short).join(", ")).join("  |  ")}`);
+console.log("share(v) against the final clusters");
+for (const id of picked.kept.flat()) console.log(`  ${short(id).padEnd(14)} ${f4(picked.finalShare.get(id))}`);
+for (const id of picked.kept.flat()) check(picked.finalShare.get(id) >= CLUSTER_PARAMS.minShare, `${id}: final share below minShare`);
 console.log("\nshare(types) when Louvain puts it …");
 for (const v of variants) console.log(`  ${v.name.padEnd(24)} ${f4(v.share.get(HUB))}`);
 for (const v of variants) {

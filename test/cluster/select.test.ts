@@ -30,9 +30,9 @@ describe("selectClusters", () => {
     expect(selectClusters(groups, edges, PARAMS)).toEqual([["k", "m"]]);
   });
 
-  it("dissolves a group left below minSize, keeps one of exactly minSize", () => {
+  it("keeps a group of exactly minSize; a lone survivor is dropped (share 0)", () => {
     // Group 1: c leans outside → a, b left → size 2 = minSize, kept.
-    // Group 2: q and r lean outside → only p left → dissolved.
+    // Group 2: q and r lean outside → p is left with no in-group edge → dropped next round.
     const groups = [
       ["a", "b", "c"],
       ["p", "q", "r"],
@@ -47,7 +47,7 @@ describe("selectClusters", () => {
       e("q", "o", 3),
       e("o", "r", 3),
     ];
-    // a: 5/5, b: 1, c: 1/4 → drop; p: 1, q: 1/4, r: 1/4 → p alone → dissolved; o alone → never a cluster
+    // round 1: c, q, r = 1/4 → drop.  round 2: a = 4/5, b = 1 keep; p = 0/2 → drop.  o alone → never a cluster
     expect(selectClusters(groups, edges, PARAMS)).toEqual([["a", "b"]]);
   });
 
@@ -56,12 +56,22 @@ describe("selectClusters", () => {
     expect(selectClusters(groups, [e("a", "b", 1)], PARAMS)).toEqual([["a", "b"]]);
   });
 
-  it("computes shares on the original groups only (one pass, no iteration)", () => {
-    // x: inside 1 (w), outside 3 (o) → 0.25 drop.  w: inside 1 (x) + 1 (v) = 2, outside 1.5 → 0.571 keep.
-    // Recomputed without x, w would be 1 / 3.5 ≈ 0.29 and the group would dissolve; one pass keeps it.
-    const groups = [["v", "w", "x"], ["o"]];
-    const edges = [e("v", "w", 1), e("w", "x", 1), e("x", "o", 3), e("w", "o", 1.5)];
-    expect(selectClusters(groups, edges, PARAMS)).toEqual([["v", "w"]]);
+  // v – w – x chain inside one group; x and w also lean on outsider o.
+  const CHAIN = [e("v", "w", 1), e("w", "x", 1), e("x", "o", 3), e("w", "o", 1.5)];
+
+  it("re-computes shares after each drop until nothing changes (cascade)", () => {
+    // round 1: x = 1/4 → drop (w = 2/3.5 ≈ 0.57 keeps for now)
+    // round 2: w = 1/3.5 ≈ 0.29 → drop      round 3: v = 0/1 → drop      → nothing left
+    expect(selectClusters([["v", "w", "x"], ["o"]], CHAIN, PARAMS)).toEqual([]);
+  });
+
+  it("stops at a stable core; kept files clear minShare against the final cluster", () => {
+    // u–v strong: round 1 drops x, round 2 drops w, round 3: u = 1, v = 2/3 → stable
+    const edges = [...CHAIN, e("u", "v", 2)];
+    expect(selectClusters([["u", "v", "w", "x"], ["o"]], edges, PARAMS)).toEqual([["u", "v"]]);
+    const final = shares([["u", "v"], ["w"], ["x"], ["o"]], edges);
+    expect(final.get("u")).toBe(1);
+    expect(final.get("v")).toBeCloseTo(2 / 3, 12);
   });
 
   it("orders clusters by size descending, ties by smallest member id; members sorted", () => {
@@ -80,8 +90,9 @@ describe("selectClusters", () => {
 
   it("honors non-default minSize and minShare", () => {
     const groups = [["a", "b"], ["c", "d", "f"]];
-    const edges = [e("a", "b", 1), e("c", "d", 1), e("d", "f", 1), e("c", "f", 1), e("b", "c", 1)];
-    // b: 1/2, c: 2/3 — both kept at minShare 0.5
+    const edges = [e("a", "b", 1), e("c", "d", 1), e("d", "f", 3), e("c", "f", 1), e("b", "c", 1)];
+    // b = 1/2, c = 2/3: both pass 0.5, but {a, b} has 2 < minSize 3 members → dissolved
+    // at 0.7: round 1 drops b, c; round 2 drops a (0/1); d = f = 3/4 stay
     expect(selectClusters(groups, edges, { minShare: 0.5, minSize: 3 })).toEqual([["c", "d", "f"]]);
     expect(selectClusters(groups, edges, { minShare: 0.7, minSize: 2 })).toEqual([["d", "f"]]);
   });

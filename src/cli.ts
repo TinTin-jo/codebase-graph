@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { Command, InvalidArgumentError } from "commander";
 import { assembleGraph, serializeGraph } from "./build.ts";
+import { clusterGraph, serializeClustered } from "./cluster/index.ts";
 import { loadGraphFile } from "./cluster/input.ts";
 import { DEFAULT_CLUSTER_PARAMS } from "./cluster/types.ts";
 import { loadProject, type LoadedProject } from "./load.ts";
@@ -31,10 +32,17 @@ program
   .option("--seed <n>", "random seed for Louvain", parseInteger, DEFAULT_CLUSTER_PARAMS.seed)
   .option("--resolution <r>", "Louvain resolution (higher → more, smaller clusters)", parsePositive, DEFAULT_CLUSTER_PARAMS.resolution)
   .option("--no-hub-normalization", "use fact-layer weights as is (no √degree damping of hub files)")
-  .action((file: string, _opts: { output: string; seed: number; resolution: number; hubNormalization: boolean }) => {
+  .action((file: string, opts: { output: string; seed: number; resolution: number; hubNormalization: boolean }) => {
     const graph = loadGraphFile(file);
-    console.error(`Read ${graph.nodes.length} nodes, ${graph.edges.length} edges from ${file}`);
-    throw new Error("clustering is not implemented yet");
+    const clustered = clusterGraph(graph, {
+      seed: opts.seed,
+      resolution: opts.resolution,
+      hubNormalization: opts.hubNormalization,
+    });
+    writeFileSync(opts.output, serializeClustered(clustered));
+    const clusters = clustered.nodes.filter((n) => n.kind === "cluster").length;
+    const covered = clustered.nodes.filter((n) => n.kind === "file" && n.parent !== null).length;
+    console.log(`Wrote ${clusters} clusters covering ${covered} of ${graph.nodes.length} files to ${opts.output}`);
   });
 
 function parseInteger(value: string): number {
