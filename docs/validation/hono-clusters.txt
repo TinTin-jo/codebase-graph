@@ -1,0 +1,324 @@
+# npx tsx scripts/print-clusters.ts docs/validation/hono.clusters.json
+docs/validation/hono.clusters.json
+params {"seed":42,"resolution":1,"hubNormalization":true,"minShare":0.5,"minSize":2}
+22 clusters, 182 of 188 files clustered (97%)
+sizes 45 29 20 11 9 7 7 6 6 6 4 4 4 3 3 3 3 3 3 2 2 2
+
+== c1  size 45  loc 8133  cohesion 82%
+   dirs: src ×8, src/utils ×6, src/router/trie-router ×3, src/validator ×3, src/preset ×2, src/router/linear-router ×2, src/router/pattern-router ×2, src/router/smart-router ×2, src/helper/factory ×1, src/helper/proxy ×1, src/helper/route ×1, src/middleware/bearer-auth ×1, src/middleware/body-limit ×1, src/middleware/cache ×1, src/middleware/combine ×1, src/middleware/context-storage ×1, src/middleware/cors ×1, src/middleware/csrf ×1, src/middleware/method-not-allowed ×1, src/middleware/method-override ×1, src/middleware/mount ×1, src/middleware/powered-by ×1, src/middleware/pretty-json ×1, src/middleware/timeout ×1, src/request ×1
+   strongest links out: (none) 1.37, c7 1.16, c9 0.68
+   0.57  src/index.ts
+   0.59  src/hono.ts
+   0.60  src/utils/types.ts
+   0.61  src/http-exception.ts
+   0.65  src/types.ts
+   0.65  src/middleware/context-storage/index.ts
+   0.66  src/middleware/cors/index.ts
+   0.66  src/router.ts
+   0.68  src/router/trie-router/node.ts
+   0.71  src/request.ts
+   0.72  src/middleware/cache/index.ts
+   0.72  src/utils/headers.ts
+   0.74  src/hono-base.ts
+   0.75  src/utils/url.ts
+   0.80  src/middleware/mount/index.ts
+   0.83  src/utils/buffer.ts
+   0.87  src/middleware/bearer-auth/index.ts
+   0.88  src/validator/validator.ts
+   0.89  src/middleware/body-limit/index.ts
+   0.89  src/middleware/timeout/index.ts
+   0.91  src/middleware/method-override/index.ts
+   0.92  src/middleware/csrf/index.ts
+   0.92  src/middleware/method-not-allowed/index.ts
+   0.94  src/compose.ts
+   0.96  src/middleware/combine/index.ts
+   0.98  src/helper/route/index.ts
+   1.00  src/helper/factory/index.ts
+   1.00  src/helper/proxy/index.ts
+   1.00  src/middleware/powered-by/index.ts
+   1.00  src/middleware/pretty-json/index.ts
+   1.00  src/preset/quick.ts
+   1.00  src/preset/tiny.ts
+   1.00  src/request/constants.ts
+   1.00  src/router/linear-router/index.ts
+   1.00  src/router/linear-router/router.ts
+   1.00  src/router/pattern-router/index.ts
+   1.00  src/router/pattern-router/router.ts
+   1.00  src/router/smart-router/index.ts
+   1.00  src/router/smart-router/router.ts
+   1.00  src/router/trie-router/index.ts
+   1.00  src/router/trie-router/router.ts
+   1.00  src/utils/body.ts
+   1.00  src/utils/crypto.ts
+   1.00  src/validator/index.ts
+   1.00  src/validator/utils.ts
+
+== c2  size 29  loc 5101  cohesion 98%
+   dirs: src/jsx ×12, src/jsx/dom ×9, src/jsx/intrinsic-element ×2, src/helper/html ×1, src/jsx/dom/hooks ×1, src/jsx/dom/intrinsic-element ×1, src/jsx/hooks ×1, src/middleware/jsx-renderer ×1, src/utils ×1
+   strongest links out: c18 0.43, (none) 0.22, c4 0.16
+   0.73  src/jsx/intrinsic-elements.ts
+   0.80  src/helper/html/index.ts
+   0.81  src/middleware/jsx-renderer/index.ts
+   0.81  src/utils/html.ts
+   0.92  src/jsx/types.ts
+   0.95  src/jsx/constants.ts
+   0.99  src/jsx/base.ts
+   1.00  src/jsx/children.ts
+   1.00  src/jsx/components.ts
+   1.00  src/jsx/context.ts
+   1.00  src/jsx/dom/client.ts
+   1.00  src/jsx/dom/components.ts
+   1.00  src/jsx/dom/context.ts
+   1.00  src/jsx/dom/hooks/index.ts
+   1.00  src/jsx/dom/index.ts
+   1.00  src/jsx/dom/intrinsic-element/components.ts
+   1.00  src/jsx/dom/jsx-dev-runtime.ts
+   1.00  src/jsx/dom/jsx-runtime.ts
+   1.00  src/jsx/dom/render.ts
+   1.00  src/jsx/dom/server.ts
+   1.00  src/jsx/dom/utils.ts
+   1.00  src/jsx/hooks/index.ts
+   1.00  src/jsx/index.ts
+   1.00  src/jsx/intrinsic-element/common.ts
+   1.00  src/jsx/intrinsic-element/components.ts
+   1.00  src/jsx/jsx-dev-runtime.ts
+   1.00  src/jsx/jsx-runtime.ts
+   1.00  src/jsx/streaming.ts
+   1.00  src/jsx/utils.ts
+
+== c3  size 20  loc 816  cohesion 93%
+   dirs: src/adapter/bun ×6, src/adapter/cloudflare-workers ×6, src/adapter/deno ×5, src/middleware/serve-static ×2, src/helper/websocket ×1
+   strongest links out: c1 0.50, c4 0.43, (none) 0.31
+   0.63  src/middleware/serve-static/index.ts
+   0.74  src/adapter/bun/ssg.ts
+   0.77  src/adapter/deno/ssg.ts
+   0.82  src/adapter/cloudflare-workers/conninfo.ts
+   0.90  src/adapter/deno/conninfo.ts
+   0.91  src/adapter/bun/serve-static.ts
+   0.91  src/adapter/deno/serve-static.ts
+   0.92  src/adapter/deno/websocket.ts
+   0.93  src/adapter/bun/conninfo.ts
+   0.95  src/helper/websocket/index.ts
+   0.95  src/adapter/cloudflare-workers/websocket.ts
+   0.96  src/adapter/cloudflare-workers/serve-static-module.ts
+   0.98  src/adapter/cloudflare-workers/serve-static.ts
+   0.98  src/adapter/bun/websocket.ts
+   0.98  src/adapter/bun/server.ts
+   1.00  src/adapter/bun/index.ts
+   1.00  src/adapter/cloudflare-workers/index.ts
+   1.00  src/adapter/cloudflare-workers/utils.ts
+   1.00  src/adapter/deno/index.ts
+   1.00  src/middleware/serve-static/path.ts
+
+== c4  size 11  loc 958  cohesion 90%
+   dirs: src/helper/ssg ×5, src/utils ×4, src/helper/dev ×1, src/middleware/logger ×1
+   strongest links out: c1 0.46, c3 0.43, (none) 0.18
+   0.74  src/helper/ssg/ssg.ts
+   0.78  src/utils/constants.ts
+   0.86  src/helper/dev/index.ts
+   0.87  src/helper/ssg/plugins.ts
+   0.93  src/helper/ssg/utils.ts
+   0.94  src/middleware/logger/index.ts
+   0.95  src/helper/ssg/middleware.ts
+   1.00  src/helper/ssg/index.ts
+   1.00  src/utils/color.ts
+   1.00  src/utils/concurrent.ts
+   1.00  src/utils/handler.ts
+
+== c5  size 9  loc 787  cohesion 93%
+   dirs: src/utils/jwt ×6, src/utils ×2, src/helper/adapter ×1
+   strongest links out: c9 0.49, (none) 0.27, c15 0.26
+   0.62  src/utils/encode.ts
+   0.67  src/utils/basic-auth.ts
+   0.75  src/utils/jwt/jwa.ts
+   0.77  src/utils/jwt/index.ts
+   0.86  src/helper/adapter/index.ts
+   0.98  src/utils/jwt/jws.ts
+   0.99  src/utils/jwt/jwt.ts
+   1.00  src/utils/jwt/types.ts
+   1.00  src/utils/jwt/utf8.ts
+
+== c6  size 7  loc 770  cohesion 93%
+   dirs: src/helper/accepts ×2, src/middleware/language ×2, src/utils ×2, src/middleware/compress ×1
+   strongest links out: c9 0.20, c1 0.19, c3 0.10
+   0.59  src/utils/compress.ts
+   0.83  src/middleware/compress/index.ts
+   0.87  src/helper/accepts/accepts.ts
+   0.91  src/middleware/language/language.ts
+   1.00  src/helper/accepts/index.ts
+   1.00  src/middleware/language/index.ts
+   1.00  src/utils/accept.ts
+
+== c7  size 7  loc 557  cohesion 93%
+   dirs: src/router/reg-exp-router ×6, src/router ×1
+   strongest links out: c1 1.16
+   0.72  src/router/utils.ts
+   0.90  src/router/reg-exp-router/router.ts
+   0.91  src/router/reg-exp-router/matcher.ts
+   0.94  src/router/reg-exp-router/prepared-router.ts
+   1.00  src/router/reg-exp-router/index.ts
+   1.00  src/router/reg-exp-router/node.ts
+   1.00  src/router/reg-exp-router/trie.ts
+
+== c8  size 6  loc 806  cohesion 89%
+   dirs: src/client ×5, src/helper/testing ×1
+   strongest links out: c1 0.53, (none) 0.19, c9 0.15
+   0.58  src/helper/testing/index.ts
+   0.75  src/client/types.ts
+   0.88  src/client/client.ts
+   0.92  src/client/utils.ts
+   1.00  src/client/fetch-result-please.ts
+   1.00  src/client/index.ts
+
+== c9  size 6  loc 734  cohesion 75%
+   dirs: src/middleware/jwk ×2, src/middleware/jwt ×2, src/helper/cookie ×1, src/utils ×1
+   strongest links out: c1 0.68, c5 0.49, c6 0.20
+   0.59  src/middleware/jwk/jwk.ts
+   0.66  src/utils/cookie.ts
+   0.75  src/helper/cookie/index.ts
+   0.77  src/middleware/jwt/jwt.ts
+   0.86  src/middleware/jwt/index.ts
+   1.00  src/middleware/jwk/index.ts
+
+== c10  size 6  loc 254  cohesion 94%
+   dirs: src/helper/streaming ×5, src/utils ×1
+   strongest links out: (none) 0.23, c2 0.15
+   0.87  src/helper/streaming/sse.ts
+   0.87  src/helper/streaming/text.ts
+   0.97  src/helper/streaming/stream.ts
+   1.00  src/helper/streaming/index.ts
+   1.00  src/helper/streaming/utils.ts
+   1.00  src/utils/stream.ts
+
+== c11  size 4  loc 910  cohesion 93%
+   dirs: src/adapter/aws-lambda ×4
+   strongest links out: c5 0.24, c1 0.14, c13 0.03
+   0.83  src/adapter/aws-lambda/handler.ts
+   0.90  src/adapter/aws-lambda/conninfo.ts
+   1.00  src/adapter/aws-lambda/index.ts
+   1.00  src/adapter/aws-lambda/types.ts
+
+== c12  size 4  loc 78  cohesion 95%
+   dirs: src/adapter/netlify ×4
+   strongest links out: c1 0.08, c13 0.03, (none) 0.02
+   0.80  src/adapter/netlify/handler.ts
+   0.86  src/adapter/netlify/conninfo.ts
+   1.00  src/adapter/netlify/index.ts
+   1.00  src/adapter/netlify/mod.ts
+
+== c13  size 4  loc 635  cohesion 91%
+   dirs: src/helper/conninfo ×2, src/middleware/ip-restriction ×1, src/utils ×1
+   strongest links out: c1 0.13, c3 0.10, (none) 0.05
+   0.72  src/helper/conninfo/types.ts
+   0.90  src/middleware/ip-restriction/index.ts
+   1.00  src/helper/conninfo/index.ts
+   1.00  src/utils/ipaddr.ts
+
+== c14  size 3  loc 156  cohesion 88%
+   dirs: src/adapter/cloudflare-pages ×3
+   strongest links out: c1 0.28, (none) 0.07, c13 0.03
+   0.77  src/adapter/cloudflare-pages/handler.ts
+   0.85  src/adapter/cloudflare-pages/conninfo.ts
+   1.00  src/adapter/cloudflare-pages/index.ts
+
+== c15  size 3  loc 271  cohesion 89%
+   dirs: src/adapter/lambda-edge ×3
+   strongest links out: c5 0.26, c1 0.07, c13 0.03
+   0.79  src/adapter/lambda-edge/handler.ts
+   0.91  src/adapter/lambda-edge/conninfo.ts
+   1.00  src/adapter/lambda-edge/index.ts
+
+== c16  size 3  loc 92  cohesion 93%
+   dirs: src/adapter/service-worker ×3
+   strongest links out: c1 0.17
+   0.88  src/adapter/service-worker/index.ts
+   0.92  src/adapter/service-worker/handler.ts
+   1.00  src/adapter/service-worker/types.ts
+
+== c17  size 3  loc 30  cohesion 91%
+   dirs: src/adapter/vercel ×3
+   strongest links out: c1 0.12, c13 0.03
+   0.83  src/adapter/vercel/handler.ts
+   0.85  src/adapter/vercel/conninfo.ts
+   1.00  src/adapter/vercel/index.ts
+
+== c18  size 3  loc 754  cohesion 97%
+   dirs: src/helper/css ×2, src/jsx/dom ×1
+   strongest links out: c2 0.43
+   0.94  src/helper/css/index.ts
+   0.96  src/jsx/dom/css.ts
+   1.00  src/helper/css/common.ts
+
+== c19  size 3  loc 406  cohesion 94%
+   dirs: src/middleware/secure-headers ×3
+   strongest links out: c5 0.14, (none) 0.06, c1 0.02
+   0.88  src/middleware/secure-headers/secure-headers.ts
+   1.00  src/middleware/secure-headers/index.ts
+   1.00  src/middleware/secure-headers/permissions-policy.ts
+
+== c20  size 2  loc 204  cohesion 97%
+   dirs: src/middleware/etag ×2
+   strongest links out: c1 0.06
+   0.94  src/middleware/etag/index.ts
+   1.00  src/middleware/etag/digest.ts
+
+== c21  size 2  loc 60  cohesion 93%
+   dirs: src/middleware/request-id ×2
+   strongest links out: (none) 0.06, c1 0.05
+   0.87  src/middleware/request-id/request-id.ts
+   1.00  src/middleware/request-id/index.ts
+
+== c22  size 2  loc 237  cohesion 97%
+   dirs: src/middleware/timing ×2
+   strongest links out: (none) 0.15, c1 0.02
+   0.95  src/middleware/timing/timing.ts
+   1.00  src/middleware/timing/index.ts
+
+== unclustered (6)
+   src/context.ts  (loc 742, 52 neighbors)
+      dropped in round 1 at share 0.41; Louvain group had 46 other files; weight goes to c1 38%, c10 10%, (none) 8%
+   src/middleware/basic-auth/index.ts  (loc 144, 5 neighbors)
+      dropped in round 1 at share 0.42; Louvain group had 9 other files; weight goes to c1 55%, c5 42%, (none) 3%
+   src/middleware/trailing-slash/index.ts  (loc 145, 2 neighbors)
+      dropped in round 2 at share 0.23; Louvain group had 46 other files; weight goes to (none) 77%, c1 23%
+   src/utils/filepath.ts  (loc 47, 0 neighbors)
+      isolated (no edges); Louvain group had 0 other files
+   src/utils/http-status.ts  (loc 67, 8 neighbors)
+      dropped in round 1 at share 0.46; Louvain group had 6 other files; weight goes to c8 46%, c1 31%, (none) 14%
+   src/utils/mime.ts  (loc 88, 4 neighbors)
+      dropped in round 1 at share 0.44; Louvain group had 20 other files; weight goes to c3 44%, c4 33%, c2 15%
+
+# npx tsx scripts/sweep-clusters.ts docs/validation/hono.graph.json
+docs/validation/hono.graph.json: 188 files, 517 edges
+
+== parameter grid (agreement = ARI vs default: hub on, γ 1, seed 42)
+ hub     γ  clusters  covered  largest  ARI     sizes
+  on   0.5        14  177/188       40  0.572   40 29 27 20 18 11 7 7 4 4 3 3 2 2
+  on     1        22  182/188       45  1.000   45 29 20 11 9 7 7 6 6 6 4 4 4 3 3 3 3 3 3 2 2 2
+  on   1.5        24  168/188       29  0.683   29 20 15 11 11 9 7 7 6 6 6 5 4 4 4 3 3 3 3 3 3 2 2 2
+  on     2        26  163/188       20  0.524   20 16 12 11 11 9 7 7 7 6 6 6 5 4 4 4 4 3 3 3 3 3 3 2 2 2
+ off   0.5         8  187/188       88  0.442   88 29 27 19 8 7 6 3
+ off     1        15  178/188       53  0.833   53 29 16 15 11 11 11 7 6 5 4 3 3 2 2
+ off   1.5        16  123/188       16  0.378   16 14 13 12 11 11 11 7 6 5 4 3 3 3 2 2
+ off     2        19  123/188       14  0.356   14 13 11 11 9 8 7 7 7 5 5 4 4 4 3 3 3 3 2
+
+== seed stability (default params, seeds 1–20 vs seed 42)
+identical output: 11/20 seeds
+ARI vs seed 42: min 0.701, mean 0.953
+least stable files (mean Jaccard of cluster-mates vs seed 42; 1 = always the same mates):
+  0.67  src/adapter/cloudflare-pages/conninfo.ts  (seed 42: c14)
+  0.67  src/adapter/cloudflare-pages/handler.ts  (seed 42: c14)
+  0.67  src/adapter/cloudflare-pages/index.ts  (seed 42: c14)
+  0.72  src/utils/basic-auth.ts  (seed 42: c5)
+  0.72  src/utils/encode.ts  (seed 42: c5)
+  0.78  src/adapter/lambda-edge/conninfo.ts  (seed 42: c15)
+  0.78  src/adapter/lambda-edge/handler.ts  (seed 42: c15)
+  0.78  src/adapter/lambda-edge/index.ts  (seed 42: c15)
+  0.82  src/helper/cookie/index.ts  (seed 42: c9)
+  0.82  src/middleware/jwk/index.ts  (seed 42: c9)
+  0.82  src/middleware/jwk/jwk.ts  (seed 42: c9)
+  0.82  src/middleware/jwt/index.ts  (seed 42: c9)
+  0.82  src/middleware/jwt/jwt.ts  (seed 42: c9)
+  0.82  src/utils/cookie.ts  (seed 42: c9)
+  0.83  src/helper/adapter/index.ts  (seed 42: c5)
+files with any change: 75/188

@@ -55,7 +55,7 @@
 | 2 | 端到端 fixture（轻量）：11 文件的手写输入图 + 期望输出 + 简短推导 `.md` + 独立核对脚本 `check.mjs` | 用户审阅通过 | ✅（69e40bd） |
 | 3 | `weight.ts`、`partition.ts`、`select.ts` + 单测（给定划分绕过 Louvain，精确断言自身逻辑） | 见下"测试分工" | ✅（待用户提交） |
 | 4 | `index.ts` 组装、序列化、CLI 接通；筛选改为迭代 | fixture 逐字节一致；Hono 不变式 + 两次输出一致 | ✅（待用户提交） |
-| 5 | Hono 验证：`docs/validation/hono-clusters.md` | 用户判断分组合理性，决定下一步调什么 | |
+| 5 | Hono 验证：`scripts/print-clusters.ts`、`scripts/sweep-clusters.ts`、`docs/validation/hono-clusters.md` | 用户判断分组合理性，决定下一步调什么 | ✅ 报告已出（待用户提交、待用户决定改进项） |
 
 ### 算法
 1. **枢纽权重变换**（默认开，`hubNormalization`）：`w'(a,b) = w(a,b) / √(deg(a)·deg(b))`，deg = 邻居数；关闭时 `w' = w`。事实层的 `weight` 不改
@@ -106,9 +106,19 @@ src/cluster/
 - **端到端 fixture `basic`（第 2 步）**：结构一眼可辨（auth 4 / db 3 / log 2 + 枢纽 `src/types.ts` + 孤立 `src/util/slug.ts`），只验证流水线串通、输出格式、逐字节确定；`check.mjs` 不 import 项目代码，独立算 w'、占比、候选划分的模块度并校验期望（`node test/fixtures/cluster/check.mjs`）
 - **端到端（第 4 步，`test/cluster/cluster.test.ts`）**：basic 逐字节一致；basic 与 Hono 事实保留、输入不被修改；Hono 两次输出一致；不变式（编号连续、size 不升、size/loc 与成员一致、每个成员对最终团体 share ≥ minShare）在默认与 `hubNormalization:false` / `resolution:2` / `seed:7` 下都成立；非法参数报错
 
+### 聚类 Hono 验证结果（默认参数，输入 `docs/validation/hono.graph.json`）
+完整报告：`docs/validation/hono-clusters.md`；产出 `hono.clusters.json`、`hono-clusters.txt`
+- 检查脚本：`npx tsx scripts/print-clusters.ts <clusters.json>`（目录构成、内聚度、成员最终占比、未归入原因）；`npx tsx scripts/sweep-clusters.ts <graph.json>`（枢纽变换 × γ 网格、种子 1–20 稳定性，一致度用 ARI）
+- 22 团体覆盖 182/188（97%）；约 0.4 s；两次输出逐字节一致；除 c1 外内聚度 75%–98%，多数团体对得上功能整体（JSX 29、服务端运行时适配 20、JWT 工具 / JWT 中间件、client、内容协商、reg-exp-router、各平台 adapter 等）
+- 未归入 6 个：`context.ts`、`utils/mime.ts`、`utils/http-status.ts`（共享）、`utils/filepath.ts`（孤立）、`middleware/trailing-slash`（只连 context）、`middleware/basic-auth`（55% 连 c1，但 Louvain 分在 JWT 组）
+- 枢纽变换明显有用：关掉后 γ 低时核心膨胀到 53/88，γ ≥ 1.5 时覆盖率塌到 123
+- 种子稳定性：20 个种子中 11 个输出完全相同；ARI 最低 0.70，平均 0.95；变化集中在小 adapter 归属、JWT 两团合并、核心团体拆法
+- 主要问题：c1 有 45 个文件 = 框架核心 + 4 个路由器 + 约 15 个只依赖核心的单文件中间件（图里没有"兄弟"信号）
+- 报告中的选项：A 接受 / B 默认 γ=1.5 / C 团体大小上限（大团体内部再分，仍单层）/ D 聚类层加目录信号（违背原则，需用户同意）；E 多种子取模块度最高；F 剔除后改投。推荐 C + E，F 与遗留权重问题暂不做
+
 > 历史：分支 `feat/hierarchical-clustering`（`5f005af`、`a1aeafa`）按旧的"多层递归、全部文件归入"设计做过骨架与 fixture，已弃用；schema 校验与模块边界测试从那里复用。
 
-### Hono 验证结果（Hono commit `552ea02`，`tsconfig.build.json`）
+### 事实层 Hono 验证结果（Hono commit `552ea02`，`tsconfig.build.json`）
 完整报告与产出：`docs/validation/hono.md`、`hono.graph.json`、`hono.inspect.txt`；检查脚本 `scripts/inspect.ts`（`npx tsx scripts/inspect.ts <tsconfig> <graph.json>`）
 - 188 节点 / 517 边；约 1.2 s、峰值内存 387 MB；两次输出逐字节一致
 - 相对 import 未解析 0 条；具名导入 1039 个全部解析到声明文件
@@ -221,7 +231,8 @@ test/
   cluster/*.test.ts            # 第二阶段：input 校验、模块边界……
 vitest.config.ts               # 只跑 test/*.test.ts 与 test/cluster/*.test.ts（fixture 里的 test 文件是分析输入）
 ```
-- 脚本：`npm run analyze -- <tsconfig 或目录>`、`npm test`、`npm run typecheck`
+- 脚本：`npm run analyze -- <tsconfig 或目录>`、`npm run cluster -- <graph.json>`、`npm test`、`npm run typecheck`
+- 检查脚本（`scripts/`，开发工具，不写单测）：`inspect.ts`（事实图）、`print-clusters.ts`、`sweep-clusters.ts`（聚类）
 
 ## 测试策略
 - fixture 刻意覆盖：barrel 再导出、`import type`、动态 import、类方法调用、JSX 组件、循环导入、tsconfig `paths` 别名
