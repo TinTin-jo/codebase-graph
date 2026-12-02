@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 2,
+  "root": "<root>",
+  "tsconfig": "tsconfig.json",
+  "params": {
+    "alpha": 1,
+    "beta": 1,
+    "lambda": 0.3,
+    "tau": 2,
+    "typeImportFactor": 0.5
+  },
+  "nodes": [
+    {
+      "id": "src/auth/login.ts",
+      "dir": "src/auth",
+      "depth": 2,
+      "loc": 48,
+      "tsconfig": "tsconfig.json"
+    },
+    {
+      "id": "src/auth/password.ts",
+      "dir": "src/auth",
+      "depth": 2,
+      "loc": 22,
+      "tsconfig": "tsconfig.json"
+    },
+    {
+      "id": "src/auth/session.ts",
+      "dir": "src/auth",
+      "depth": 2,
+      "loc": 61,
+      "tsconfig": "tsconfig.json"
+    },
+    {
+      "id": "src/auth/token.ts",
+      "dir": "src/auth",
+      "depth": 2,
+      "loc": 35,
+      "tsconfig": "tsconfig.json"
+    },
+    {
+      "id": "src/db/client.ts",
+      "dir": "src/db",
+      "depth": 2,
+      "loc": 54,
+      "tsconfig": "tsconfig.json"
+    },
+    {
+      "id": "src/db/query.ts",
+      "dir": "src/db",
+      "depth": 2,
+      "loc": 73,
+      "tsconfig": "tsconfig.json"
+    },
+    {
+      "id": "src/db/schema.ts",
+      "dir": "src/db",
+      "depth": 2,
+      "loc": 40,
+      "tsconfig": "tsconfig.json"
+    },
+    {
+      "id": "src/log/format.ts",
+      "dir": "src/log",
+      "depth": 2,
+      "loc": 18,
+      "tsconfig": "tsconfig.json"
+    },
+    {
+      "id": "src/log/logger.ts",
+      "dir": "src/log",
+      "depth": 2,
+      "loc": 29,
+      "tsconfig": "tsconfig.json"
+    },
+    {
+      "id": "src/types.ts",
+      "dir": "src",
+      "depth": 1,
+      "loc": 66,
+      "tsconfig": "tsconfig.json"
+    },
+    {
+      "id": "src/util/slug.ts",
+      "dir": "src/util",
+      "depth": 2,
+      "loc": 12,
+      "tsconfig": "tsconfig.json"
+    }
+  ],
+  "edges": [
+    {
+      "source": "src/auth/login.ts",
+      "target": "src/auth/password.ts",
+      "forward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 2
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 0,
+      "weight": 2.0986
+    },
+    {
+      "source": "src/auth/login.ts",
+      "target": "src/auth/session.ts",
+      "forward": {
+        "imports": 3,
+        "typeImports": 0,
+        "calls": 4
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 0,
+      "weight": 4.6094
+    },
+    {
+      "source": "src/auth/login.ts",
+      "target": "src/auth/token.ts",
+      "forward": {
+        "imports": 2,
+        "typeImports": 0,
+        "calls": 2
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 0,
+      "weight": 3.0986
+    },
+    {
+      "source": "src/auth/login.ts",
+      "target": "src/types.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 2,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 1,
+      "weight": 0.7246
+    },
+    {
+      "source": "src/auth/password.ts",
+      "target": "src/auth/token.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 1
+      },
+      "dirDistance": 0,
+      "weight": 1.6931
+    },
+    {
+      "source": "src/auth/session.ts",
+      "target": "src/auth/token.ts",
+      "forward": {
+        "imports": 2,
+        "typeImports": 0,
+        "calls": 3
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 0,
+      "weight": 3.3863
+    },
+    {
+      "source": "src/auth/session.ts",
+      "target": "src/log/logger.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 1,
+        "typeImports": 0,
+        "calls": 1
+      },
+      "dirDistance": 2,
+      "weight": 0.944
+    },
+    {
+      "source": "src/auth/session.ts",
+      "target": "src/types.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 2,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 1,
+      "weight": 0.7246
+    },
+    {
+      "source": "src/db/client.ts",
+      "target": "src/db/query.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 2,
+        "typeImports": 0,
+        "calls": 5
+      },
+      "dirDistance": 0,
+      "weight": 3.7918
+    },
+    {
+      "source": "src/db/client.ts",
+      "target": "src/db/schema.ts",
+      "forward": {
+        "imports": 1,
+        "typeImports": 1,
+        "calls": 1
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 0,
+      "weight": 2.1931
+    },
+    {
+      "source": "src/db/client.ts",
+      "target": "src/types.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 2,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 1,
+      "weight": 0.7246
+    },
+    {
+      "source": "src/db/query.ts",
+      "target": "src/db/schema.ts",
+      "forward": {
+        "imports": 3,
+        "typeImports": 2,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 0,
+      "weight": 4
+    },
+    {
+      "source": "src/db/query.ts",
+      "target": "src/types.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 2,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 1,
+      "weight": 0.7246
+    },
+    {
+      "source": "src/log/format.ts",
+      "target": "src/log/logger.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 2,
+        "typeImports": 0,
+        "calls": 3
+      },
+      "dirDistance": 0,
+      "weight": 3.3863
+    },
+    {
+      "source": "src/log/logger.ts",
+      "target": "src/types.ts",
+      "forward": {
+        "imports": 0,
+        "typeImports": 1,
+        "calls": 0
+      },
+      "backward": {
+        "imports": 0,
+        "typeImports": 0,
+        "calls": 0
+      },
+      "dirDistance": 1,
+      "weight": 0.3623
+    }
+  ]
+}
