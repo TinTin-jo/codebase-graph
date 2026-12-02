@@ -1,5 +1,5 @@
 import type { Graph } from "../types.ts";
-import { runLouvain } from "./partition.ts";
+import { bestLouvain } from "./partition.ts";
 import { selectClusters } from "./select.ts";
 import {
   compareIds,
@@ -21,10 +21,10 @@ export function clusterGraph(graph: Graph, overrides: Partial<ClusterParams> = {
 
   const raw: WeightedEdge[] = graph.edges.map(({ source, target, weight }) => ({ source, target, weight }));
   const edges = params.hubNormalization ? normalizeHubs(raw) : raw;
-  const groups = runLouvain(
+  const groups = bestLouvain(
     graph.nodes.map((n) => n.id),
     edges,
-    { resolution: params.resolution, seed: params.seed },
+    { resolution: params.resolution, seed: params.seed, restarts: params.restarts },
   );
   const kept = selectClusters(groups, edges, params);
 
@@ -55,6 +55,7 @@ export function clusterGraph(graph: Graph, overrides: Partial<ClusterParams> = {
     clusterSchemaVersion: 1,
     clusterParams: {
       seed: params.seed,
+      restarts: params.restarts,
       resolution: params.resolution,
       hubNormalization: params.hubNormalization,
       minShare: params.minShare,
@@ -78,6 +79,7 @@ function checkParams(p: ClusterParams): ClusterParams {
     throw new Error(`invalid cluster param ${field}: expected ${expected}, got ${JSON.stringify(p[field])}`);
   };
   if (!Number.isSafeInteger(p.seed)) fail("seed", "an integer");
+  if (!(Number.isInteger(p.restarts) && p.restarts >= 1)) fail("restarts", "an integer ≥ 1");
   if (!(Number.isFinite(p.resolution) && p.resolution > 0)) fail("resolution", "a positive number");
   if (typeof p.hubNormalization !== "boolean") fail("hubNormalization", "a boolean");
   if (!(Number.isFinite(p.minShare) && p.minShare >= 0 && p.minShare <= 1)) fail("minShare", "a number in [0, 1]");

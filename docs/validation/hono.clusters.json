@@ -12,6 +12,7 @@
   "clusterSchemaVersion": 1,
   "clusterParams": {
     "seed": 42,
+    "restarts": 20,
     "resolution": 1,
     "hubNormalization": true,
     "minShare": 0.5,

@@ -4,6 +4,8 @@ import type { Graph, GraphNode } from "../types.ts";
 export interface ClusterParams {
   /** Seed for Louvain's rng; same seed + same input → same output. */
   seed: number;
+  /** Louvain runs with seeds seed … seed+restarts−1; the highest-modularity partition is kept. */
+  restarts: number;
   /** Louvain resolution γ; higher gives more, smaller groups. */
   resolution: number;
   /** Divide each edge weight by √(deg(a)·deg(b)) before clustering, to damp hub files. */
@@ -16,6 +18,7 @@ export interface ClusterParams {
 
 export const DEFAULT_CLUSTER_PARAMS: ClusterParams = {
   seed: 42,
+  restarts: 20,
   resolution: 1,
   hubNormalization: true,
   minShare: 0.5,

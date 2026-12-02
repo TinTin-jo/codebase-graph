@@ -13,7 +13,7 @@
 
 ## 整体架构与计划
 1. **事实层**：ts-morph 解析 → 文件级加权图 → `graph.json`（核心已完成，见下）
-2. **聚类**（进行中，见"第二阶段"）：把功能上联系紧密、或同属一个功能整体的文件抽象为团体（cluster）；只做一层，best effort。（原计划的递归 2–3 层、每层 5–9 个节点已放弃，看 v1 结果再议）
+2. **聚类**（已完成，见"第二阶段"）：把功能上联系紧密、或同属一个功能整体的文件抽象为团体（cluster）；只做一层，best effort。（原计划的递归 2–3 层、每层 5–9 个节点已放弃）
 3. LLM 标注：自底向上为聚类命名/总结/解释边；只能引用已有 ID，输出需校验；按内容哈希缓存
 4. 查看器：React + React Flow + ELK.js（嵌套节点布局），架构地图逐层展开、详情面板、流程视图、Diff 视图
 5. 输出格式原则：facts（算法、确定性）与 annotations（LLM）分开存放
@@ -36,7 +36,7 @@
 
 **事实层已完成。**
 
-## 第二阶段：聚类（实施中，issue #3，分支 `3-clustering`）
+## 第二阶段：聚类（已完成，issue #3，分支 `3-clustering`，待合并）
 
 **目标**：把功能上联系紧密、或同属一个功能整体的文件抽象为一个团体（cluster），作为查看器架构地图的第一层、LLM 命名的对象。
 
@@ -53,13 +53,17 @@
 |---|---|---|---|
 | 1 | 骨架：`types.ts`、`input.ts`、CLI 占位、依赖、模块边界测试 | 非法输入报清楚的错；边界测试、typecheck 通过 | ✅（69e40bd） |
 | 2 | 端到端 fixture（轻量）：11 文件的手写输入图 + 期望输出 + 简短推导 `.md` + 独立核对脚本 `check.mjs` | 用户审阅通过 | ✅（69e40bd） |
-| 3 | `weight.ts`、`partition.ts`、`select.ts` + 单测（给定划分绕过 Louvain，精确断言自身逻辑） | 见下"测试分工" | ✅（待用户提交） |
-| 4 | `index.ts` 组装、序列化、CLI 接通；筛选改为迭代 | fixture 逐字节一致；Hono 不变式 + 两次输出一致 | ✅（待用户提交） |
-| 5 | Hono 验证：`scripts/print-clusters.ts`、`scripts/sweep-clusters.ts`、`docs/validation/hono-clusters.md` | 用户判断分组合理性，决定下一步调什么 | ✅ 报告已出（待用户提交、待用户决定改进项） |
+| 3 | `weight.ts`、`partition.ts`、`select.ts` + 单测（给定划分绕过 Louvain，精确断言自身逻辑） | 见下"测试分工" | ✅（a5b7d98） |
+| 4 | `index.ts` 组装、序列化、CLI 接通；筛选改为迭代 | fixture 逐字节一致；Hono 不变式 + 两次输出一致 | ✅（10d3b05） |
+| 5 | Hono 验证：`scripts/print-clusters.ts`、`scripts/sweep-clusters.ts`、`docs/validation/hono-clusters.md` | 用户判断分组合理性，决定下一步调什么 | ✅（f0488aa） |
+| 6 | 多种子取最优（选项 E）：`bestLouvain`、`modularity`、`restarts` 参数；核心团体保持现状（选项 A，C 实验不可行） | Hono 不重叠起始种子输出全部相同；测试、typecheck、`check.mjs` 通过 | ✅ |
+
+**第二阶段已完成。** 下一阶段按全局顺序是架构地图 + 详情面板（查看器，尚未出方案）。
 
 ### 算法
 1. **枢纽权重变换**（默认开，`hubNormalization`）：`w'(a,b) = w(a,b) / √(deg(a)·deg(b))`，deg = 邻居数；关闭时 `w' = w`。事实层的 `weight` 不改
-2. **Louvain**：全部文件节点（含孤立）按 `compareIds` 插入，边按 (source, target) 插入；`resolution` γ = 1；`rng` = mulberry32(`seed` = 42)
+2. **Louvain**：全部文件节点（含孤立）按 `compareIds` 插入，边按 (source, target) 插入；`resolution` γ = 1；`rng` = mulberry32(种子)
+   - **多种子取最优**（`restarts` = 20）：种子 `seed`(42) … `seed+restarts−1` 各跑一次，取模块度最高的划分（模块度在 w' 上、按 γ，自算、固定累加顺序），相同取最早的种子。Hono 上 20 个不重叠起始种子全部收敛到同一划分（单种子时 6 种）
 3. **best effort 筛选**（迭代到不动点）：
    - `share(v)` = v 连到同组当前成员的 w' 之和 ÷ v 全部连边的 w' 之和（孤立文件为 0）
    - 每轮按当前成员重算 share，`share(v) < minShare`(0.5) 的文件同时剔除（= 0.5 保留），重复到无人被剔除
@@ -67,17 +71,17 @@
    - 保证：输出中每个团体成员对**最终团体**的 share ≥ minShare
    - 为何迭代（第 4 步发现）：一次性筛选会留下"孤儿"——如 `middleware/trailing-slash/index.ts` 只连 `context.ts`，原始分组中 share = 1，`context.ts` 被剔除后它对剩余成员 share 仅 0.23 却仍挂在团体下
 4. **团体 ID**：`c1`、`c2`……，按成员数降序，平局按最小成员 ID（`compareIds`）
-- 不设团体大小上限（Hono 会有约 47 文件的核心团体，验证后再议）
-- 留待 Hono 验证后再定：index 汇总再导出权重偏高、导入数是否取 log
+- 不设团体大小上限：Hono 的 45 文件核心团体保持原样（用户决定 A）。试过在大团体内部再分（选项 C），核心成员在迭代筛选中连锁剔除至 0，不可行
+- index 汇总再导出权重偏高、导入数是否取 log：Hono 上未见由此导致的错分，暂不处理
 
 ### 输出格式
 ```jsonc
 {
   "schemaVersion": 2, "root": "...", "tsconfig": "...", "params": { ... },   // 事实层原样保留
   "clusterSchemaVersion": 1,
-  "clusterParams": { "seed": 42, "resolution": 1, "hubNormalization": true, "minShare": 0.5, "minSize": 2 },
+  "clusterParams": { "seed": 42, "restarts": 20, "resolution": 1, "hubNormalization": true, "minShare": 0.5, "minSize": 2 },
   "nodes": [
-    { "kind": "cluster", "id": "c1", "size": 47, "loc": 5210 },                       // 团体在前，按编号
+    { "kind": "cluster", "id": "c1", "size": 45, "loc": 8133 },                       // 团体在前，按编号
     { "kind": "file", "id": "src/hono.ts", "dir": "src", "depth": 1, "loc": 30, "tsconfig": "tsconfig.build.json", "parent": "c1" }
   ],                                                                                   // 文件在后，按 compareIds；未归入为 null
   "edges": [ ...原样 ]
@@ -93,11 +97,12 @@ src/cluster/
   input.ts      # readGraph(json: unknown): Graph（校验 schema v2）、loadGraphFile(file)
   weight.ts     # normalizeHubs(edges): WeightedEdge[]
   partition.ts  # runLouvain(nodeIds, edges, {resolution, seed}): string[][]（封装 graphology；内部排序，返回规范化分组）
+                #   bestLouvain(nodeIds, edges, {resolution, seed, restarts})、modularity(groups, edges, resolution)
   select.ts     # shares(groups, edges)、selectClusters(groups, edges, {minShare, minSize}): string[][]（已按编号顺序）
   index.ts      # clusterGraph(graph, overrides?): ClusteredGraph（合并并校验参数 → 权重 → Louvain → 筛选 → 固定字段顺序组装）、serializeClustered
 ```
 - `src/cluster/**` 只能 import：目录内文件、`../types.ts`（仅 `import type`）、`graphology*`、`node:*`；事实层文件不 import `cluster/`（`cli.ts` 除外）。由 `test/cluster/boundary.test.ts` 扫描 import 强制执行
-- CLI：`codemap cluster <graph.json> [-o clusters.json] [--seed 42] [--resolution 1] [--no-hub-normalization]`
+- CLI：`codemap cluster <graph.json> [-o clusters.json] [--seed 42] [--restarts 20] [--resolution 1] [--no-hub-normalization]`
 - 测试放 `test/cluster/*.test.ts`，fixture 放 `test/fixtures/cluster/`
 
 ### 测试分工（轻量）
@@ -108,13 +113,13 @@ src/cluster/
 
 ### 聚类 Hono 验证结果（默认参数，输入 `docs/validation/hono.graph.json`）
 完整报告：`docs/validation/hono-clusters.md`；产出 `hono.clusters.json`、`hono-clusters.txt`
-- 检查脚本：`npx tsx scripts/print-clusters.ts <clusters.json>`（目录构成、内聚度、成员最终占比、未归入原因）；`npx tsx scripts/sweep-clusters.ts <graph.json>`（枢纽变换 × γ 网格、种子 1–20 稳定性，一致度用 ARI）
+- 检查脚本：`npx tsx scripts/print-clusters.ts <clusters.json>`（目录构成、内聚度、成员最终占比、未归入原因）；`npx tsx scripts/sweep-clusters.ts <graph.json>`（枢纽变换 × γ 网格；起始种子 1、101、…、1901 的稳定性，restarts 1 与 20 对照；一致度用 ARI）
 - 22 团体覆盖 182/188（97%）；约 0.4 s；两次输出逐字节一致；除 c1 外内聚度 75%–98%，多数团体对得上功能整体（JSX 29、服务端运行时适配 20、JWT 工具 / JWT 中间件、client、内容协商、reg-exp-router、各平台 adapter 等）
 - 未归入 6 个：`context.ts`、`utils/mime.ts`、`utils/http-status.ts`（共享）、`utils/filepath.ts`（孤立）、`middleware/trailing-slash`（只连 context）、`middleware/basic-auth`（55% 连 c1，但 Louvain 分在 JWT 组）
 - 枢纽变换明显有用：关掉后 γ 低时核心膨胀到 53/88，γ ≥ 1.5 时覆盖率塌到 123
-- 种子稳定性：20 个种子中 11 个输出完全相同；ARI 最低 0.70，平均 0.95；变化集中在小 adapter 归属、JWT 两团合并、核心团体拆法
+- 种子稳定性：单种子时 20 个不重叠起始种子得到 6 种输出（最常见 7/20）；restarts 20 后全部相同，且与种子 42 的默认输出一致
 - 主要问题：c1 有 45 个文件 = 框架核心 + 4 个路由器 + 约 15 个只依赖核心的单文件中间件（图里没有"兄弟"信号）
-- 报告中的选项：A 接受 / B 默认 γ=1.5 / C 团体大小上限（大团体内部再分，仍单层）/ D 聚类层加目录信号（违背原则，需用户同意）；E 多种子取模块度最高；F 剔除后改投。推荐 C + E，F 与遗留权重问题暂不做
+- 决定：A 保持现状（B γ=1.5 覆盖降到 89% 且核心文件出团体；C 大团体内部再分实验不可行；D 违背目录原则）；E 多种子取最优已实施；F 剔除后改投、index 再导出、导入数取 log 暂不做
 
 > 历史：分支 `feat/hierarchical-clustering`（`5f005af`、`a1aeafa`）按旧的"多层递归、全部文件归入"设计做过骨架与 fixture，已弃用；schema 校验与模块边界测试从那里复用。
 
@@ -127,10 +132,10 @@ src/cluster/
 - 发现并修复：solution 风格 tsconfig（`files: []` + `references`）会静默输出空图 → 先改为报错（75e9d89），后在第 9 步改为自动跟随 references
 - 第 9 步后以目录为入口（`codemap analyze ~/Projects/samples/hono`）：194 节点 / 522 边（build 188 + perf-measures 2 + runtime-tests 4；多出的 5 条边来自 `runtime-tests/workerd/index.ts → src/*`）；`src/` 子图与单配置结果逐字节一致；约 1.5 s、峰值内存 590 MB（建 5 个 Project）
 
-### 留给聚类阶段的问题（验证中观察到，暂不改事实层）
-1. **汇总型 index 文件权重偏高**：`jsx/index.ts`、`jsx/dom/index.ts` 各导入 20 个 hooks 再导出，与 hooks 的边权重 14.5 / 11.2，排进前五。"汇总再导出"≠"使用"，可能把 hooks 拉向 index
-2. **导入数线性、调用数取 log，尺度不平衡**：最高边 `jwt ↔ types` 17.8 中导入贡献 14.5；大批量具名导入会压过其他边。可考虑导入数也取 log
-3. **枢纽文件**：`types.ts` 被 55 个文件依赖、`context.ts` 45 个，印证原计划的 √indegree 归一化
+### 留给聚类阶段的问题（验证中观察到，暂不改事实层；第二阶段处理结果见各条末尾）
+1. **汇总型 index 文件权重偏高**：`jsx/index.ts`、`jsx/dom/index.ts` 各导入 20 个 hooks 再导出，与 hooks 的边权重 14.5 / 11.2，排进前五。"汇总再导出"≠"使用"，可能把 hooks 拉向 index → 聚类中未见负面影响（jsx 相关文件本就同团），暂不处理
+2. **导入数线性、调用数取 log，尺度不平衡**：最高边 `jwt ↔ types` 17.8 中导入贡献 14.5；大批量具名导入会压过其他边。可考虑导入数也取 log → 聚类中未见明显错分，暂不处理
+3. **枢纽文件**：`types.ts` 被 55 个文件依赖、`context.ts` 45 个，印证原计划的 √indegree 归一化 → 已在聚类层用 √(deg·deg) 枢纽降权解决（`hubNormalization`）
 
 ## 事实层规格
 
@@ -228,7 +233,8 @@ test/
   fixtures/solution/           # references 指向 root 外（→ ../mini），测空文件集报错
   helpers.ts                   # 从期望图推出有向计数、flatten
   *.test.ts                    # load/distance/weight/imports/calls 单测 + graph 逐字节快照
-  cluster/*.test.ts            # 第二阶段：input 校验、模块边界……
+  cluster/*.test.ts            # 第二阶段：input 校验、模块边界、weight / partition / select 单测、端到端（cluster.test.ts）
+  fixtures/cluster/            # 第二阶段端到端 fixture：basic 输入 / 期望 / 推导 + 独立核对脚本 check.mjs
 vitest.config.ts               # 只跑 test/*.test.ts 与 test/cluster/*.test.ts（fixture 里的 test 文件是分析输入）
 ```
 - 脚本：`npm run analyze -- <tsconfig 或目录>`、`npm run cluster -- <graph.json>`、`npm test`、`npm run typecheck`

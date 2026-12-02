@@ -29,13 +29,15 @@ program
   .command("cluster")
   .argument("<graph>", "graph.json produced by `codemap analyze`")
   .option("-o, --output <file>", "output path", "clusters.json")
-  .option("--seed <n>", "random seed for Louvain", parseInteger, DEFAULT_CLUSTER_PARAMS.seed)
+  .option("--seed <n>", "first Louvain seed", parseInteger, DEFAULT_CLUSTER_PARAMS.seed)
+  .option("--restarts <n>", "Louvain runs (seeds seed…seed+n−1); the highest-modularity one is kept", parsePositiveInteger, DEFAULT_CLUSTER_PARAMS.restarts)
   .option("--resolution <r>", "Louvain resolution (higher → more, smaller clusters)", parsePositive, DEFAULT_CLUSTER_PARAMS.resolution)
   .option("--no-hub-normalization", "use fact-layer weights as is (no √degree damping of hub files)")
-  .action((file: string, opts: { output: string; seed: number; resolution: number; hubNormalization: boolean }) => {
+  .action((file: string, opts: { output: string; seed: number; restarts: number; resolution: number; hubNormalization: boolean }) => {
     const graph = loadGraphFile(file);
     const clustered = clusterGraph(graph, {
       seed: opts.seed,
+      restarts: opts.restarts,
       resolution: opts.resolution,
       hubNormalization: opts.hubNormalization,
     });
@@ -48,6 +50,12 @@ program
 function parseInteger(value: string): number {
   const n = Number(value);
   if (!Number.isSafeInteger(n)) throw new InvalidArgumentError("expected an integer");
+  return n;
+}
+
+function parsePositiveInteger(value: string): number {
+  const n = Number(value);
+  if (!Number.isSafeInteger(n) || n < 1) throw new InvalidArgumentError("expected a positive integer");
   return n;
 }
 

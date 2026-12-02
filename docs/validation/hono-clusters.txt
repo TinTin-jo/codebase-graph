@@ -1,6 +1,6 @@
 # npx tsx scripts/print-clusters.ts docs/validation/hono.clusters.json
 docs/validation/hono.clusters.json
-params {"seed":42,"resolution":1,"hubNormalization":true,"minShare":0.5,"minSize":2}
+params {"seed":42,"restarts":20,"resolution":1,"hubNormalization":true,"minShare":0.5,"minSize":2}
 22 clusters, 182 of 188 files clustered (97%)
 sizes 45 29 20 11 9 7 7 6 6 6 4 4 4 3 3 3 3 3 3 2 2 2
 
@@ -291,34 +291,33 @@ sizes 45 29 20 11 9 7 7 6 6 6 4 4 4 3 3 3 3 3 3 2 2 2
 # npx tsx scripts/sweep-clusters.ts docs/validation/hono.graph.json
 docs/validation/hono.graph.json: 188 files, 517 edges
 
-== parameter grid (agreement = ARI vs default: hub on, γ 1, seed 42)
+== parameter grid (agreement = ARI vs default: hub on, γ 1, seed 42, restarts 20)
  hub     γ  clusters  covered  largest  ARI     sizes
-  on   0.5        14  177/188       40  0.572   40 29 27 20 18 11 7 7 4 4 3 3 2 2
+  on   0.5        15  185/188       63  0.744   63 29 20 14 11 11 7 7 6 4 3 3 3 2 2
   on     1        22  182/188       45  1.000   45 29 20 11 9 7 7 6 6 6 4 4 4 3 3 3 3 3 3 2 2 2
   on   1.5        24  168/188       29  0.683   29 20 15 11 11 9 7 7 6 6 6 5 4 4 4 3 3 3 3 3 3 2 2 2
   on     2        26  163/188       20  0.524   20 16 12 11 11 9 7 7 7 6 6 6 5 4 4 4 4 3 3 3 3 3 3 2 2 2
- off   0.5         8  187/188       88  0.442   88 29 27 19 8 7 6 3
+ off   0.5        10  187/188       81  0.501   81 29 27 19 11 7 6 3 2 2
  off     1        15  178/188       53  0.833   53 29 16 15 11 11 11 7 6 5 4 3 3 2 2
- off   1.5        16  123/188       16  0.378   16 14 13 12 11 11 11 7 6 5 4 3 3 3 2 2
- off     2        19  123/188       14  0.356   14 13 11 11 9 8 7 7 7 5 5 4 4 4 3 3 3 3 2
+ off   1.5        17  166/188       36  0.578   36 16 14 14 13 12 11 11 11 6 5 4 3 3 3 2 2
+ off     2        18  130/188       16  0.393   16 14 14 13 11 11 9 7 6 5 4 4 3 3 3 3 2 2
 
-== seed stability (default params, seeds 1–20 vs seed 42)
-identical output: 11/20 seeds
-ARI vs seed 42: min 0.701, mean 0.953
-least stable files (mean Jaccard of cluster-mates vs seed 42; 1 = always the same mates):
-  0.67  src/adapter/cloudflare-pages/conninfo.ts  (seed 42: c14)
-  0.67  src/adapter/cloudflare-pages/handler.ts  (seed 42: c14)
-  0.67  src/adapter/cloudflare-pages/index.ts  (seed 42: c14)
-  0.72  src/utils/basic-auth.ts  (seed 42: c5)
-  0.72  src/utils/encode.ts  (seed 42: c5)
-  0.78  src/adapter/lambda-edge/conninfo.ts  (seed 42: c15)
-  0.78  src/adapter/lambda-edge/handler.ts  (seed 42: c15)
-  0.78  src/adapter/lambda-edge/index.ts  (seed 42: c15)
-  0.82  src/helper/cookie/index.ts  (seed 42: c9)
-  0.82  src/middleware/jwk/index.ts  (seed 42: c9)
-  0.82  src/middleware/jwk/jwk.ts  (seed 42: c9)
-  0.82  src/middleware/jwt/index.ts  (seed 42: c9)
-  0.82  src/middleware/jwt/jwt.ts  (seed 42: c9)
-  0.82  src/utils/cookie.ts  (seed 42: c9)
-  0.83  src/helper/adapter/index.ts  (seed 42: c5)
-files with any change: 75/188
+== seed stability (default params, restarts 1; start seeds 1, 101, …, 1901)
+distinct outputs: 6; most common: 7/20; same as default run: yes
+ARI vs most common: min 0.936, mean 0.965
+files whose cluster-mates ever differ from the most common output: 73/188
+  0.47  src/adapter/cloudflare-pages/conninfo.ts  (most common: c14)
+  0.47  src/adapter/cloudflare-pages/handler.ts  (most common: c14)
+  0.47  src/adapter/cloudflare-pages/index.ts  (most common: c14)
+  0.49  src/utils/basic-auth.ts  (most common: c5)
+  0.49  src/utils/encode.ts  (most common: c5)
+  0.60  src/adapter/lambda-edge/conninfo.ts  (most common: c15)
+  0.60  src/adapter/lambda-edge/handler.ts  (most common: c15)
+  0.60  src/adapter/lambda-edge/index.ts  (most common: c15)
+  0.68  src/helper/cookie/index.ts  (most common: c9)
+  0.68  src/middleware/jwk/index.ts  (most common: c9)
+
+== seed stability (default params, restarts 20; start seeds 1, 101, …, 1901)
+distinct outputs: 1; most common: 20/20; same as default run: yes
+ARI vs most common: min 1.000, mean 1.000
+files whose cluster-mates ever differ from the most common output: 0/188

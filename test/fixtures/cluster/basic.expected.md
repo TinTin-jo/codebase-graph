@@ -6,7 +6,7 @@
 - `basic.expected.json`：期望输出，由 `check.mjs` 独立推出（不 import 项目代码）
 - `check.mjs`：`node test/fixtures/cluster/check.mjs` 校验期望并打印下面所有数字；改规格后加 `--write` 重生成
 
-参数：默认 `clusterParams`（seed 42、γ = 1、hubNormalization 开、minShare 0.5、minSize 2）。
+参数：默认 `clusterParams`（seed 42、restarts 20、γ = 1、hubNormalization 开、minShare 0.5、minSize 2）。restarts 只影响 Louvain 从哪些种子里挑模块度最高的划分；本图结构明确，所有种子结果相同（见第 2 节）。
 
 ## 结构
 

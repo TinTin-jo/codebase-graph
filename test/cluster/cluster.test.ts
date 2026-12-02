@@ -98,6 +98,7 @@ describe("clusterGraph on Hono", () => {
     ["without hub normalization", { hubNormalization: false }],
     ["at resolution 2", { resolution: 2 }],
     ["with a different seed", { seed: 7 }],
+    ["with a single restart", { restarts: 1 }],
   ])("records params and satisfies the invariants %s", (_name, overrides) => {
     const variant = clusterGraph(input, overrides);
     expect(variant.clusterParams).toEqual({ ...DEFAULT_CLUSTER_PARAMS, ...overrides });
@@ -111,6 +112,7 @@ describe("clusterGraph params", () => {
 
   it.each<[Partial<ClusterParams>, string]>([
     [{ seed: 1.5 }, "invalid cluster param seed: expected an integer, got 1.5"],
+    [{ restarts: 0 }, "invalid cluster param restarts: expected an integer ≥ 1, got 0"],
     [{ resolution: 0 }, "invalid cluster param resolution: expected a positive number, got 0"],
     [{ minShare: 1.2 }, "invalid cluster param minShare: expected a number in [0, 1], got 1.2"],
     [{ minSize: 0 }, "invalid cluster param minSize: expected an integer ≥ 1, got 0"],

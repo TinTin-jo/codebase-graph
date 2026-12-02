@@ -6,7 +6,7 @@
 // pairs are apart in any clustering, so it sits near 1 regardless.
 import { clusterGraph, serializeClustered } from "../src/cluster/index.ts";
 import { loadGraphFile } from "../src/cluster/input.ts";
-import type { ClusteredFileNode, ClusteredGraph, ClusterParams } from "../src/cluster/types.ts";
+import { DEFAULT_CLUSTER_PARAMS, type ClusteredFileNode, type ClusteredGraph, type ClusterParams } from "../src/cluster/types.ts";
 
 const file = process.argv[2];
 if (!file) {
@@ -54,7 +54,7 @@ const base = clusterGraph(graph);
 const baseLabels = labels(base);
 
 console.log(`${file}: ${ids.length} files, ${graph.edges.length} edges`);
-console.log("\n== parameter grid (agreement = ARI vs default: hub on, γ 1, seed 42)");
+console.log(`\n== parameter grid (agreement = ARI vs default: hub on, γ 1, seed 42, restarts ${DEFAULT_CLUSTER_PARAMS.restarts})`);
 console.log(" hub     γ  clusters  covered  largest  ARI     sizes");
 for (const hubNormalization of [true, false]) {
   for (const resolution of [0.5, 1, 1.5, 2]) {
@@ -67,28 +67,32 @@ for (const hubNormalization of [true, false]) {
   }
 }
 
-console.log("\n== seed stability (default params, seeds 1–20 vs seed 42)");
-const baseText = serializeClustered(base);
-const baseMates = new Map(ids.map((id) => [id, mates(baseLabels, id)]));
-const fileScore = new Map(ids.map((id) => [id, 0]));
-const aris: number[] = [];
-let identical = 0;
-const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
-for (const seed of SEEDS) {
-  const c = clusterGraph(graph, { seed });
-  const l = labels(c);
-  if (serializeClustered({ ...c, clusterParams: base.clusterParams }) === baseText) identical++;
-  aris.push(ari(baseLabels, l));
-  for (const id of ids) fileScore.set(id, fileScore.get(id)! + jaccard(baseMates.get(id)!, mates(l, id)));
+// Start seeds 100 apart, so the windows seed … seed+restarts−1 of different runs never overlap.
+const STARTS = Array.from({ length: 20 }, (_, i) => 1 + 100 * i);
+for (const restarts of [1, DEFAULT_CLUSTER_PARAMS.restarts]) {
+  console.log(`\n== seed stability (default params, restarts ${restarts}; start seeds ${STARTS[0]}, ${STARTS[1]}, …, ${STARTS.at(-1)})`);
+  const runs = STARTS.map((seed) => clusterGraph(graph, { seed, restarts }));
+  const texts = runs.map((c) => serializeClustered({ ...c, clusterParams: base.clusterParams }));
+  const counts = new Map<string, number>();
+  for (const t of texts) counts.set(t, (counts.get(t) ?? 0) + 1);
+  const [modeText, modeCount] = [...counts].sort((a, b) => b[1] - a[1])[0]!;
+  const mode = runs[texts.indexOf(modeText)]!;
+  const modeLabels = labels(mode);
+  console.log(`distinct outputs: ${counts.size}; most common: ${modeCount}/${STARTS.length}; same as default run: ${modeText === serializeClustered(base) ? "yes" : "no"}`);
+  const aris = runs.map((c) => ari(modeLabels, labels(c)));
+  console.log(`ARI vs most common: min ${Math.min(...aris).toFixed(3)}, mean ${(aris.reduce((t, x) => t + x, 0) / aris.length).toFixed(3)}`);
+  const modeMates = new Map(ids.map((id) => [id, mates(modeLabels, id)]));
+  const score = new Map(ids.map((id) => [id, 0]));
+  for (const c of runs) {
+    const l = labels(c);
+    for (const id of ids) score.set(id, score.get(id)! + jaccard(modeMates.get(id)!, mates(l, id)));
+  }
+  const unstable = [...score].map(([id, t]) => [id, t / runs.length] as const).filter(([, t]) => t < 1);
+  console.log(`files whose cluster-mates ever differ from the most common output: ${unstable.length}/${ids.length}`);
+  for (const [id, t] of unstable.sort((a, b) => a[1] - b[1]).slice(0, 10)) {
+    console.log(`  ${t.toFixed(2)}  ${id}  (most common: ${modeLabels.get(id)!.startsWith("solo:") ? "unclustered" : modeLabels.get(id)})`);
+  }
 }
-console.log(`identical output: ${identical}/${SEEDS.length} seeds`);
-console.log(`ARI vs seed 42: min ${Math.min(...aris).toFixed(3)}, mean ${(aris.reduce((s, x) => s + x, 0) / aris.length).toFixed(3)}`);
-console.log("least stable files (mean Jaccard of cluster-mates vs seed 42; 1 = always the same mates):");
-const unstable = [...fileScore].map(([id, s]) => [id, s / SEEDS.length] as const).filter(([, s]) => s < 1);
-for (const [id, s] of unstable.sort((a, b) => a[1] - b[1]).slice(0, 15)) {
-  console.log(`  ${s.toFixed(2)}  ${id}  (seed 42: ${baseLabels.get(id)!.startsWith("solo:") ? "unclustered" : baseLabels.get(id)})`);
-}
-console.log(`files with any change: ${unstable.length}/${ids.length}`);
 
 /** Other files sharing id's group (empty when unclustered). */
 function mates(l: Map<string, string>, id: string): Set<string> {

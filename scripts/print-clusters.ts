@@ -1,10 +1,10 @@
 // Human-readable report of one clustering result.
 // usage: npx tsx scripts/print-clusters.ts <clusters.json>
 //
-// Recomputes w' from the edges and clusterParams stored in clusters.json; re-runs Louvain (deterministic)
+// Recomputes w' from the edges and clusterParams stored in clusters.json; re-runs Louvain (deterministic, same restarts)
 // only to explain why unclustered files were dropped.
 import { readFileSync } from "node:fs";
-import { runLouvain } from "../src/cluster/partition.ts";
+import { bestLouvain } from "../src/cluster/partition.ts";
 import { shares } from "../src/cluster/select.ts";
 import type { ClusteredFileNode, ClusteredGraph, ClusterNode, WeightedEdge } from "../src/cluster/types.ts";
 import { normalizeHubs } from "../src/cluster/weight.ts";
@@ -90,7 +90,7 @@ for (const [i, c] of clusters.entries()) {
 }
 
 // Why unclustered files were dropped: replay the selection on Louvain's original groups.
-const original = runLouvain(files.map((f) => f.id), edges, { resolution: p.resolution, seed: p.seed });
+const original = bestLouvain(files.map((f) => f.id), edges, { resolution: p.resolution, seed: p.seed, restarts: p.restarts });
 const groupMates = new Map<string, string[]>();
 for (const grp of original) for (const id of grp) groupMates.set(id, grp);
 const dropInfo = new Map<string, { round: number; share: number }>();

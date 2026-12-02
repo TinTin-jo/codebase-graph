@@ -43,6 +43,65 @@ export function runLouvain(
   return [...groups.values()].sort((a, b) => compareIds(a[0]!, b[0]!));
 }
 
+export interface BestLouvainOptions extends LouvainOptions {
+  /** Number of Louvain runs, with seeds seed, seed+1, …, seed+restarts−1. */
+  restarts: number;
+}
+
+/**
+ * Run Louvain `restarts` times and keep the partition with the highest modularity (at `resolution`);
+ * on equal modularity the earliest seed wins. Damps the luck of a single seed.
+ */
+export function bestLouvain(
+  nodeIds: readonly string[],
+  edges: readonly WeightedEdge[],
+  { resolution, seed, restarts }: BestLouvainOptions,
+): string[][] {
+  let best: string[][] | undefined;
+  let bestQ = -Infinity;
+  for (let k = 0; k < restarts; k++) {
+    const groups = runLouvain(nodeIds, edges, { resolution, seed: seed + k });
+    const q = modularity(groups, edges, resolution);
+    if (q > bestQ) {
+      best = groups;
+      bestQ = q;
+    }
+  }
+  if (!best) throw new Error(`restarts must be at least 1, got ${restarts}`);
+  return best;
+}
+
+/**
+ * Weighted modularity Q = Σ_c [ in_c / m − γ·(deg_c / 2m)² ], m = total edge weight.
+ * Sums in a fixed order (edges by (source, target), groups as given), so the same partition always
+ * yields the same floating-point value. 0 for a graph without edge weight.
+ */
+export function modularity(
+  groups: readonly (readonly string[])[],
+  edges: readonly WeightedEdge[],
+  resolution: number,
+): number {
+  const groupOf = new Map<string, number>();
+  groups.forEach((members, i) => members.forEach((id) => groupOf.set(id, i)));
+  const inside = new Array<number>(groups.length).fill(0);
+  const degree = new Array<number>(groups.length).fill(0);
+  let total = 0;
+  const sorted = [...edges].sort((a, b) => compareIds(a.source, b.source) || compareIds(a.target, b.target));
+  for (const { source, target, weight } of sorted) {
+    const a = groupOf.get(source);
+    const b = groupOf.get(target);
+    if (a === undefined || b === undefined) throw new Error(`edge ${source} — ${target} has an end in no group`);
+    total += weight;
+    degree[a]! += weight;
+    degree[b]! += weight;
+    if (a === b) inside[a]! += weight;
+  }
+  if (total === 0) return 0;
+  let q = 0;
+  for (let i = 0; i < groups.length; i++) q += inside[i]! / total - resolution * (degree[i]! / (2 * total)) ** 2;
+  return q;
+}
+
 /** Small seeded PRNG (uniform in [0, 1)); same seed → same sequence. */
 function mulberry32(seed: number): () => number {
   let a = seed | 0;

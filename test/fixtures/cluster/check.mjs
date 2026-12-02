@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const INPUT = path.join(here, "basic.graph.json");
 const EXPECTED = path.join(here, "basic.expected.json");
-const CLUSTER_PARAMS = { seed: 42, resolution: 1, hubNormalization: true, minShare: 0.5, minSize: 2 };
+const CLUSTER_PARAMS = { seed: 42, restarts: 20, resolution: 1, hubNormalization: true, minShare: 0.5, minSize: 2 };
 
 const graph = JSON.parse(readFileSync(INPUT, "utf8"));
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
